@@ -96,29 +96,41 @@ async function getImageAttachment(imageUrl) {
 }
 
 function choosePrimaryDepartment(departments) {
-  for (let index = 0; index < (departments || []).length; index += 1) {
-    const department = departments[index];
+  const candidates = (departments || [])
+    .map((department, index) => ({
+      department,
+      index,
+      emails: (department.emails || [])
+        .map((email) => String(email || "").trim().toLowerCase())
+        .filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
+    }))
+    .filter(({ department, emails }) =>
+      emails.length > 0 &&
+      department.sourceUrls?.length > 0 &&
+      Number(department.confidence || 0) >= 0.5
+    )
+    .sort((a, b) => {
+      const officialA = a.department.officialSourceUrls?.length > 0;
+      const officialB = b.department.officialSourceUrls?.length > 0;
 
-    const emails = Array.isArray(department.emails)
-      ? department.emails
-      : [];
+      if (officialA !== officialB) {
+        return Number(officialB) - Number(officialA);
+      }
 
-    const recipient = emails
-      .map((email) => String(email || "").trim().toLowerCase())
-      .find((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      return Number(b.department.confidence || 0) -
+        Number(a.department.confidence || 0);
+    });
 
-    if (recipient) {
-      return {
-        department,
-        departmentIndex: index,
-        authorityRecipient: recipient,
-      };
-    }
-  }
+  if (!candidates.length) return null;
 
-  return null;
+  const selected = candidates[0];
+
+  return {
+    department: selected.department,
+    departmentIndex: selected.index,
+    authorityRecipient: selected.emails[0],
+  };
 }
-
 async function automateComplaintEmail({
   complaintId,
   complaintRef,
@@ -142,7 +154,6 @@ async function automateComplaintEmail({
       ? currentSnapshot.data()
       : {};
 
-    // Prevent duplicate sending for the same complaint.
     if (current.emailDelivery?.status === "sent") {
       return {
         status: "already-sent",
@@ -185,7 +196,6 @@ async function automateComplaintEmail({
       ? testRecipient
       : selected.authorityRecipient;
 
-    // Generate the complaint email using Sarvam.
     const draft = await generateComplaintEmail({
       complaint: {
         ...complaint,
@@ -213,12 +223,12 @@ async function automateComplaintEmail({
       {
         status: autoSend ? "Sending Email" : "Email Draft Ready",
         statusDetail: autoSend
-          ? `Submitting email through Brevo to ${deliveryRecipient}`
+          ? `Submitting email through Gmail to ${deliveryRecipient}`
           : "AI-generated complaint email is ready. Automatic sending is disabled.",
         emailDraft,
         emailAutomation: {
           status: autoSend ? "sending" : "draft-ready",
-          provider: "brevo",
+          provider: "gmail",
           testMode,
           autoSend,
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -237,7 +247,6 @@ async function automateComplaintEmail({
       };
     }
 
-    // Attach the original ImageKit complaint photograph.
     const attachment = await getImageAttachment(complaint.imageUrl);
 
     const sendResult = await sendComplaintEmail({
@@ -250,15 +259,16 @@ async function automateComplaintEmail({
 
     const emailDelivery = {
       status: "sent",
-      provider: "brevo",
+      provider: "gmail",
+      sender: process.env.GMAIL_USER || null,
       recipient: deliveryRecipient,
       authorityRecipient: selected.authorityRecipient,
       departmentName:
         selected.department.departmentName || "Responsible department",
       subject: draft.subject,
       messageId: sendResult.messageId || null,
+      threadId: sendResult.threadId || null,
       testMode,
-      providerAcceptedAt: admin.firestore.FieldValue.serverTimestamp(),
       sentAt: admin.firestore.FieldValue.serverTimestamp(),
     };
 
@@ -271,15 +281,15 @@ async function automateComplaintEmail({
         emailDelivery,
         emailAutomation: {
           status: "sent",
-          provider: "brevo",
+          provider: "gmail",
           testMode,
           messageId: sendResult.messageId || null,
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         },
         status: "Email Sent",
         statusDetail: testMode
-          ? `Brevo accepted the test email for ${deliveryRecipient}. Intended authority: ${selected.authorityRecipient}`
-          : `Brevo accepted the complaint email for ${deliveryRecipient}`,
+          ? `Gmail accepted the test email for ${deliveryRecipient}. Intended authority: ${selected.authorityRecipient}`
+          : `Gmail accepted the complaint email for ${deliveryRecipient}`,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
       { merge: true }
@@ -287,7 +297,8 @@ async function automateComplaintEmail({
 
     return {
       status: "sent",
-      provider: "brevo",
+      provider: "gmail",
+      sender: process.env.GMAIL_USER || null,
       recipient: deliveryRecipient,
       authorityRecipient: selected.authorityRecipient,
       department: emailDelivery.departmentName,
@@ -304,10 +315,10 @@ async function automateComplaintEmail({
       {
         status: "Email Failed",
         statusDetail:
-          `AI evaluation and department discovery completed, but Brevo email delivery failed: ${error.message}`,
+          `AI evaluation and department discovery completed, but Gmail email delivery failed: ${error.message}`,
         emailAutomation: {
           status: "failed",
-          provider: "brevo",
+          provider: "gmail",
           error: error.message,
           failedAt: admin.firestore.FieldValue.serverTimestamp(),
         },
@@ -323,7 +334,7 @@ async function automateComplaintEmail({
 
     return {
       status: "failed",
-      provider: "brevo",
+      provider: "gmail",
       error: error.message,
     };
   }

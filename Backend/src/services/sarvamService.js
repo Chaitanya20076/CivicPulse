@@ -1,134 +1,92 @@
-const axios = require("axios");
 
-const SARVAM_URL = "https://api.sarvam.ai/v2/chat/completions";
+async function extractDepartmentContacts({
+  issue,
+  location,
+  resolvedLocation,
+  searchResults,
+  category,
+}) {
+  const place = [
+    resolvedLocation.city,
+    resolvedLocation.district,
+    resolvedLocation.state,
+    resolvedLocation.country,
+  ]
+    .filter(Boolean)
+    .filter((value, index, array) => array.indexOf(value) === index)
+    .join(", ");
 
-function extractJson(content) {
-  if (typeof content !== "string") throw new Error("Sarvam returned an empty response.");
-  const cleaned = content.trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "");
-  const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("Sarvam response did not contain valid JSON.");
-  return JSON.parse(cleaned.slice(start, end + 1));
-}
+  const categoryName = category?.label || "General civic infrastructure";
 
-async function sarvamChat({ messages, model, maxTokens = 1400, temperature = 0.1 }) {
-  const apiKey = process.env.SARVAM_API_KEY;
-  if (!apiKey) throw new Error("SARVAM_API_KEY is missing from backend .env.");
+  const prompt = `
+You are a government authority research assistant for CivicPulse, an Indian civic grievance platform.
 
-  const response = await axios.post(
-    SARVAM_URL,
-    {
-      model: model || process.env.SARVAM_VISION_MODEL || "glm5.3-flash",
-      messages,
-      temperature,
-      max_tokens: maxTokens,
-      response_format: { type: "json_object" },
-      reasoning_effort: "low",
-    },
-    {
-      headers: {
-        "api-subscription-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      timeout: 120000,
-      maxBodyLength: 12 * 1024 * 1024,
-    }
-  );
+YOUR TASK:
+Identify up to FIVE genuinely relevant government departments or public authorities that can handle the citizen's exact complaint.
 
-  const content = response.data?.choices?.[0]?.message?.content;
-  if (Array.isArray(content)) {
-    return extractJson(content.map((part) => part.text || "").join("\n"));
-  }
-  return extractJson(content);
-}
-
-async function evaluateComplaintImage({ imageDataUri, issue, ocrLocation }) {
-  const prompt = `You are an evidence-screening assistant for a civic issue reporting platform in India.
-Inspect the attached photograph and the citizen's issue description.
-
-Return ONLY a JSON object with this exact shape:
-{
-  "geotag_visible": boolean,
-  "visible_latitude": number|null,
-  "visible_longitude": number|null,
-  "context_matches": boolean,
-  "ai_generated": boolean,
-  "confidence": number,
-  "reasons": {
-    "geotag": "short explanation",
-    "context": "short explanation",
-    "ai_generated": "short explanation"
-  }
-}
-
-Rules:
-1. geotag_visible is true only if the photo itself visibly shows both latitude and longitude text/coordinates. Do not infer GPS from the scene.
-2. Read the visible coordinates if possible. Use decimal degrees. If unreadable, use null.
-3. context_matches is true only if the visible scene reasonably depicts the issue described. If unclear or unrelated, false.
-4. ai_generated is true only when there are noticeable visual signs that the image is AI-generated. Do not call ordinary image compression, blur, or a normal camera photo AI-generated.
-5. This is a visual screening estimate, not forensic proof. If uncertain, explain uncertainty and use conservative values.
-6. confidence must be a number from 0 to 1.
-
-Citizen's issue description:
+CITIZEN COMPLAINT:
 ${issue}
 
-Coordinates extracted earlier by OCR from the uploaded photo:
-latitude=${ocrLocation.latitude}
-longitude=${ocrLocation.longitude}
+COMPLAINT CATEGORY:
+${categoryName}
 
-Check whether the coordinates you can read in the image are consistent with the OCR coordinates.`;
+AUTHORITATIVE REVERSE-GEOCODED LOCATION:
+${place}
 
-  const result = await sarvamChat({
-    messages: [{
-      role: "user",
-      content: [
-        { type: "text", text: prompt },
-        { type: "image_url", image_url: { url: imageDataUri } },
-      ],
-    }],
-    maxTokens: 1200,
-  });
+STRICT RULES:
 
-  return result;
-}
+1. The reverse-geocoded location is authoritative. Do not infer another city.
+2. Select departments based on the actual complaint, not generic municipal search results.
+3. A lift/elevator/escalator complaint must relate to lift maintenance, public infrastructure, building engineering, accessibility, or the authority managing that facility.
+4. A road complaint must relate to roads, public works, or municipal engineering.
+5. A streetlight complaint must relate to electrical or street-lighting maintenance.
+6. A water complaint must relate to water supply or the relevant water board.
+7. A drainage complaint must relate to drainage, sewerage, or stormwater.
+8. A garbage complaint must relate to sanitation or solid waste management.
+9. Never return a garbage or solid-waste authority for an unrelated complaint.
+10. Do not return departments simply because their email address appears in a search result.
+11. Do not return authorities belonging to another city or district.
+12. Prefer the authority with direct operational responsibility. A general municipal corporation may be included as a secondary escalation authority only when the sources support that role.
+13. Do not invent department names, email addresses, websites, phone numbers, or source URLs.
+14. Every returned department must have at least one supplied source URL that supports its relevance.
+15. Emails must appear verbatim in the supplied source content. If no email is available, return an empty emails array.
+16. If the evidence is weak, return fewer departments. An empty array is better than an irrelevant department.
+17. Do not manufacture confidence. Use a conservative value between 0 and 1.
+18. Return distinct departments, not repeated variations of the same authority.
 
-async function extractDepartmentContacts({ issue, location, resolvedLocation, searchResults }) {
-  const place = [resolvedLocation.city, resolvedLocation.district, resolvedLocation.state, resolvedLocation.country]
-    .filter(Boolean).filter((value, index, array) => array.indexOf(value) === index).join(", ");
+Return ONLY valid JSON in this exact structure:
 
-  const prompt = `You are extracting government department contact candidates for a civic complaint in India.
-Use ONLY the supplied Tavily search results. Do not invent departments, email addresses, phone numbers, or URLs.
-The administrative location has already been reverse-geocoded from the complaint coordinates. Treat this as authoritative context and DO NOT infer a different city from the coordinates.
-Resolved place: ${place}
-Prefer the municipal corporation/local body responsible for this exact resolved place. Do not return authorities from other Indian cities.
-Prefer official government sources (.gov.in, .nic.in, or clearly official government domains).
-Return JSON:
 {
   "departments": [
     {
-      "department_name": "string",
-      "responsibility": "why this department appears relevant",
-      "emails": ["publicly listed email addresses found verbatim in sources"],
-      "website": "official website URL or empty string",
-      "jurisdiction": "jurisdiction indicated by sources",
+      "department_name": "Exact department or authority name",
+      "responsibility": "Specific reason this authority handles this complaint",
+      "emails": [],
+      "website": "",
+      "jurisdiction": "Verified jurisdiction",
       "confidence": 0.0,
-      "source_urls": ["URLs from supplied results"]
+      "source_urls": []
     }
   ],
-  "notes": "limitations or ambiguity"
+  "notes": "Explain missing contacts, uncertain jurisdiction, or why no suitable authority was found."
 }
-Only include email addresses that appear verbatim in the supplied source content. If none are found, return an empty emails array. If the supplied sources do not establish a responsible authority for ${place}, return an empty departments array and explain why.`;
+
+Only use the supplied search results. Do not use outside assumptions.
+`;
 
   return sarvamChat({
     model: process.env.SARVAM_TEXT_MODEL || "sarvam-105b",
-    messages: [{
-      role: "user",
-      content: `${prompt}\n\nIssue: ${issue}\nOCR coordinates: ${location.latitude}, ${location.longitude}\nResolved location details: ${JSON.stringify(resolvedLocation)}\n\nTavily results:\n${JSON.stringify(searchResults).slice(0, 26000)}`,
-    }],
-    maxTokens: 1800,
+    messages: [
+      {
+        role: "user",
+        content:
+          `${prompt}\n\n` +
+          `OCR coordinates: ${location.latitude}, ${location.longitude}\n` +
+          `Resolved location details: ${JSON.stringify(resolvedLocation)}\n\n` +
+          `SUPPLIED TAVILY SEARCH RESULTS:\n${JSON.stringify(searchResults).slice(0, 26000)}`,
+      },
+    ],
+    maxTokens: 2400,
+    temperature: 0.1,
   });
 }
-
-module.exports = { sarvamChat, evaluateComplaintImage, extractDepartmentContacts };
