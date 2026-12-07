@@ -8,6 +8,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { useTheme } from "../../../../context/ThemeContext";
+import { API_BASE_URL } from "../../../../config/api";
 import {
   Camera,
   ImagePlus,
@@ -22,10 +23,6 @@ import {
 } from "lucide-react";
 import Tesseract from "tesseract.js";
 import "./Upload.css";
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000"
-).replace(/\/$/, "");
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 

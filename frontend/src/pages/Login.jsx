@@ -8,6 +8,7 @@ import "./Login.css";
 /*  FIREBASE + BREVO AUTH SERVICE                                      */
 /* ------------------------------------------------------------------ */
 import { auth } from "../services/firebase";
+import { API_BASE_URL } from "../config/api";
 import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
@@ -16,7 +17,6 @@ import {
   signInWithCustomToken,
 } from "firebase/auth";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 const POST_AUTH_ROUTE = "/dashboard";
 
 async function authRequest(path, payload) {
