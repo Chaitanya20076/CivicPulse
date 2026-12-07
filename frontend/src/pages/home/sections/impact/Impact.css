@@ -1,0 +1,1316 @@
+/* =====================================================
+   CIVICPULSE — IMPACT SECTION
+   One story: a report travels from a street corner to a
+   verified fix. Light mode default + dark mode support.
+===================================================== */
+
+.impact-section {
+  --impact-bg: #f7fafb;
+  --impact-surface: #ffffff;
+  --impact-card: #ffffff;
+  --impact-card-hover: #f0fbfa;
+  --impact-scene-bg: #fbfefe;
+
+  --impact-text: #18313b;
+  --impact-heading: #102a35;
+  --impact-muted: #617780;
+  --impact-soft-text: #758991;
+
+  --impact-accent: #0ba995;
+  --impact-accent-strong: #078878;
+  --impact-accent-soft: rgba(11, 169, 149, 0.09);
+  --impact-accent-border: rgba(11, 169, 149, 0.2);
+  --impact-accent-glow: rgba(11, 169, 149, 0.3);
+  --impact-on-accent: #ffffff;
+
+  /* the "problem" colour: warm, so a fix feels like a change of state */
+  --impact-alert: #e8693a;
+  --impact-alert-border: rgba(232, 105, 58, 0.38);
+
+  --impact-border: rgba(26, 74, 83, 0.11);
+  --impact-map-line: rgba(26, 74, 83, 0.13);
+  --impact-shadow: 0 18px 45px rgba(25, 65, 72, 0.07);
+  --impact-glow-one: rgba(11, 169, 149, 0.11);
+  --impact-glow-two: rgba(48, 147, 175, 0.09);
+  --impact-grid: rgba(11, 169, 149, 0.055);
+  --impact-scan: #ffffff;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding: 110px 6% 105px;
+  background: var(--impact-bg);
+  color: var(--impact-text);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition:
+    background 0.35s ease,
+    color 0.35s ease;
+}
+
+/* =====================================================
+   DARK MODE
+   Supports common theme toggle implementations
+===================================================== */
+
+html[data-theme="dark"] .impact-section,
+body[data-theme="dark"] .impact-section,
+[data-theme="dark"] .impact-section,
+html.dark .impact-section,
+body.dark .impact-section,
+.dark .impact-section,
+.dark-mode .impact-section,
+.dark-theme .impact-section,
+body.dark-mode .impact-section,
+body.dark-theme .impact-section {
+  --impact-bg: #080e17;
+  --impact-surface: #101b27;
+  --impact-card: #101c28;
+  --impact-card-hover: #142b34;
+  --impact-scene-bg: #0b1520;
+
+  --impact-text: #eaf2f4;
+  --impact-heading: #f5f9fa;
+  --impact-muted: #9baab4;
+  --impact-soft-text: #91a4ac;
+
+  --impact-accent: #43eee0;
+  --impact-accent-strong: #43eee0;
+  --impact-accent-soft: rgba(67, 238, 224, 0.09);
+  --impact-accent-border: rgba(67, 238, 224, 0.2);
+  --impact-accent-glow: rgba(67, 238, 224, 0.26);
+  --impact-on-accent: #04252a;
+
+  --impact-alert: #ff8a5c;
+  --impact-alert-border: rgba(255, 138, 92, 0.4);
+
+  --impact-border: rgba(150, 190, 195, 0.15);
+  --impact-map-line: rgba(150, 190, 195, 0.14);
+  --impact-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+  --impact-glow-one: rgba(67, 238, 224, 0.08);
+  --impact-glow-two: rgba(32, 130, 160, 0.09);
+  --impact-grid: rgba(67, 238, 224, 0.08);
+  --impact-scan: #eaffff;
+}
+
+.impact-section *,
+.impact-section *::before,
+.impact-section *::after {
+  box-sizing: border-box;
+}
+
+.impact-section button:focus-visible {
+  outline: 2px solid var(--impact-accent);
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.impact-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.impact-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(130px);
+}
+
+.impact-glow-one {
+  width: 550px;
+  height: 550px;
+  top: -250px;
+  left: -200px;
+  background: var(--impact-glow-one);
+}
+
+.impact-glow-two {
+  width: 500px;
+  height: 500px;
+  right: -200px;
+  bottom: -250px;
+  background: var(--impact-glow-two);
+}
+
+.impact-grid-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.8;
+  background-image:
+    linear-gradient(var(--impact-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--impact-grid) 1px, transparent 1px);
+  background-size: 65px 65px;
+  mask-image: linear-gradient(to bottom, black, transparent 95%);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 95%);
+}
+
+/* =====================================================
+   CONTAINER
+===================================================== */
+
+.impact-container {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.impact-head {
+  margin-bottom: 0;
+}
+
+.impact-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 17px;
+  margin-bottom: 28px;
+  border: 1px solid var(--impact-accent-border);
+  border-radius: 50px;
+  background: var(--impact-accent-soft);
+  color: var(--impact-accent-strong);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.impact-eyebrow span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--impact-accent);
+  box-shadow: 0 0 12px var(--impact-accent);
+  animation: impactPulse 2s infinite;
+}
+
+.impact-head h2 {
+  margin: 0;
+  color: var(--impact-heading);
+  font-size: clamp(32px, 6.3vw, 84px);
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+/* each line rises out of its own mask */
+.impact-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.impact-line > span {
+  display: block;
+}
+
+.impact-line.is-accent {
+  color: var(--impact-accent-strong);
+}
+
+.impact-head-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  align-items: center;
+  gap: 40px;
+  margin-top: 30px;
+}
+
+.impact-head-pulse {
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+
+.impact-head-foot p {
+  margin: 0;
+  color: var(--impact-muted);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* =====================================================
+   BOARD TITLE
+===================================================== */
+
+.impact-board-head {
+  margin: 96px 0 44px;
+}
+
+.impact-mini-label {
+  display: block;
+  margin-bottom: 13px;
+  color: var(--impact-accent-strong);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+}
+
+.impact-board-head h3 {
+  margin: 0;
+  color: var(--impact-heading);
+  font-size: clamp(25px, 3.2vw, 38px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+/* =====================================================
+   BOARD
+===================================================== */
+
+.impact-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 76px);
+  align-items: center;
+}
+
+/* =====================================================
+   SCENE
+===================================================== */
+
+.impact-scene {
+  min-width: 0;
+  border: 1px solid var(--impact-accent-border);
+  border-radius: 26px;
+  background: var(--impact-scene-bg);
+  box-shadow: var(--impact-shadow);
+  overflow: hidden;
+  transition:
+    background 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.impact-scene-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px 13px 18px;
+  border-bottom: 1px solid var(--impact-border);
+}
+
+.impact-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--impact-accent-strong);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.impact-toggle {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--impact-accent-border);
+  border-radius: 50%;
+  background: var(--impact-accent-soft);
+  color: var(--impact-accent-strong);
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.impact-toggle:hover {
+  background: var(--impact-accent-border);
+  transform: scale(1.06);
+}
+
+/* MAP */
+
+.impact-map {
+  position: relative;
+  aspect-ratio: 400 / 360;
+  background-image: radial-gradient(
+    circle,
+    var(--impact-grid) 1.2px,
+    transparent 1.6px
+  );
+  background-size: 22px 22px;
+  touch-action: pan-y;
+}
+
+.impact-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.impact-map-base,
+.impact-map-lit {
+  pointer-events: none;
+}
+
+.impact-street,
+.impact-street-lit {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.impact-street {
+  stroke: var(--impact-map-line);
+  stroke-width: 1.2;
+}
+
+.impact-river {
+  fill: none;
+  stroke: var(--impact-accent-soft);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+/* streets glow where the pointer is */
+.impact-map-lit {
+  -webkit-mask-image: radial-gradient(
+    150px circle at var(--mx, 72%) var(--my, 24%),
+    #000 0%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    150px circle at var(--mx, 72%) var(--my, 24%),
+    #000 0%,
+    transparent 100%
+  );
+}
+
+.impact-street-lit {
+  stroke: var(--impact-accent);
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+
+/* ROUTE */
+
+.impact-route-ghost {
+  fill: none;
+  stroke: var(--impact-map-line);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+}
+
+.impact-route {
+  fill: none;
+  stroke: var(--impact-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition:
+    stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+    opacity 0.3s ease;
+}
+
+.impact-packet {
+  fill: var(--impact-accent);
+  filter: drop-shadow(0 0 5px var(--impact-accent));
+}
+
+/* PINS */
+
+.impact-pin {
+  transition:
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease;
+}
+
+.impact-pin-shadow {
+  fill: rgba(0, 0, 0, 0.14);
+}
+
+.impact-pin-body {
+  fill: var(--impact-alert);
+  stroke: var(--impact-scene-bg);
+  stroke-width: 1.5;
+  transition: fill 0.6s ease 0.2s;
+}
+
+.impact-pin-body.is-resolved {
+  fill: var(--impact-accent);
+}
+
+.impact-pin-dot {
+  fill: var(--impact-scene-bg);
+  transition: opacity 0.3s ease;
+}
+
+.impact-pin-check {
+  fill: none;
+  stroke: var(--impact-on-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 0.55s ease 0.55s;
+}
+
+.impact-pin-ripple {
+  fill: none;
+  stroke: var(--impact-alert);
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: impactRipple 2.4s ease-out infinite;
+}
+
+/* CHIPS */
+
+.impact-chip {
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.impact-chip-bg {
+  fill: var(--impact-surface);
+  stroke: var(--impact-accent-border);
+  stroke-width: 1;
+}
+
+.impact-chip.is-alert .impact-chip-bg {
+  stroke: var(--impact-alert-border);
+}
+
+.impact-chip-text {
+  fill: var(--impact-heading);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+
+/* CLUSTER */
+
+.impact-fade {
+  transition: opacity 0.5s ease;
+}
+
+.impact-cluster-ring {
+  fill: var(--impact-accent-soft);
+  stroke: var(--impact-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: impactSpin 16s linear infinite;
+}
+
+.impact-pop {
+  transition:
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.4s ease;
+}
+
+.impact-count-bg {
+  fill: var(--impact-accent);
+}
+
+.impact-count-text {
+  fill: var(--impact-on-accent);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+/* AUTHORITY NODE */
+
+.impact-node-bg {
+  fill: var(--impact-surface);
+  stroke: var(--impact-accent-border);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+  transition:
+    fill 0.5s ease,
+    stroke 0.5s ease;
+}
+
+.impact-node-bg.is-on {
+  stroke: var(--impact-accent);
+  stroke-dasharray: none;
+}
+
+.impact-node-bg.is-done {
+  fill: var(--impact-accent);
+}
+
+.impact-node-icon {
+  color: var(--impact-soft-text);
+  transition: color 0.5s ease;
+}
+
+.impact-node-icon.is-on {
+  color: var(--impact-accent-strong);
+}
+
+.impact-node-icon.is-done {
+  color: var(--impact-on-accent);
+}
+
+.impact-node-pulse {
+  fill: none;
+  stroke: var(--impact-accent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: impactRipple 1.8s ease-out infinite;
+}
+
+.impact-badge-bg {
+  fill: var(--impact-accent);
+  stroke: var(--impact-scene-bg);
+  stroke-width: 2;
+}
+
+.impact-badge-check {
+  fill: none;
+  stroke: var(--impact-on-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* RESOLVED */
+
+.impact-done-ring {
+  fill: none;
+  stroke: var(--impact-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition:
+    stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s,
+    opacity 0.3s ease;
+}
+
+.impact-burst {
+  stroke: var(--impact-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: impactBurst 1s ease-out 0.6s forwards;
+}
+
+/* FOOT: caption + neighbourhood pulse */
+
+.impact-scene-foot {
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--impact-border);
+}
+
+.impact-foot-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.impact-caption {
+  flex: 1;
+  min-width: 0;
+  min-height: 41px;
+  margin: 0;
+  color: var(--impact-heading);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.impact-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--impact-accent-border);
+  border-radius: 50px;
+  background: var(--impact-accent-soft);
+  color: var(--impact-accent-strong);
+  font-size: 9.5px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.impact-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--impact-accent);
+  box-shadow: 0 0 8px var(--impact-accent);
+  transition: background 0.5s ease;
+}
+
+.impact-status > span {
+  animation: impactFade 0.4s ease both;
+}
+
+.impact-scene-foot[data-stage="0"] .impact-status,
+.impact-scene-foot[data-stage="1"] .impact-status {
+  border-color: var(--impact-alert-border);
+  background: transparent;
+  color: var(--impact-alert);
+}
+
+.impact-scene-foot[data-stage="0"] .impact-status i,
+.impact-scene-foot[data-stage="1"] .impact-status i {
+  background: var(--impact-alert);
+  box-shadow: 0 0 8px var(--impact-alert);
+}
+
+.impact-ecg {
+  display: block;
+  width: 100%;
+  height: 52px;
+  overflow: visible;
+}
+
+.impact-ecg-base {
+  stroke: var(--impact-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.impact-ecg-line {
+  fill: none;
+  stroke: var(--impact-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.7s ease;
+}
+
+.impact-ecg-scan {
+  fill: none;
+  stroke: var(--impact-scan);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 22 1200;
+  filter: drop-shadow(0 0 4px var(--impact-accent));
+  animation: impactScan 2.8s linear infinite;
+}
+
+.impact-scene-foot[data-stage="0"] .impact-ecg-line,
+.impact-scene-foot[data-stage="1"] .impact-ecg-line {
+  stroke: var(--impact-alert);
+}
+
+/* =====================================================
+   STEPS
+===================================================== */
+
+.impact-steps {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.impact-step {
+  position: relative;
+  padding-bottom: 8px;
+}
+
+.impact-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  padding: 6px 12px 6px 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.impact-step-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border: 1px solid var(--impact-border);
+  border-radius: 14px;
+  background: var(--impact-surface);
+  color: var(--impact-soft-text);
+  transition:
+    background 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.impact-step-btn:hover .impact-step-icon {
+  border-color: var(--impact-accent-border);
+  color: var(--impact-accent-strong);
+}
+
+.impact-step.is-done .impact-step-icon {
+  border-color: var(--impact-accent-border);
+  background: var(--impact-accent-soft);
+  color: var(--impact-accent-strong);
+}
+
+.impact-step.is-active .impact-step-icon {
+  border-color: var(--impact-accent);
+  background: var(--impact-accent);
+  color: var(--impact-on-accent);
+  box-shadow: 0 10px 26px var(--impact-accent-glow);
+  transform: scale(1.06);
+}
+
+.impact-step-head {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.impact-step-verb {
+  color: var(--impact-muted);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+  transition: color 0.35s ease;
+}
+
+.impact-step.is-active .impact-step-verb,
+.impact-step.is-done .impact-step-verb {
+  color: var(--impact-heading);
+}
+
+.impact-step-flow {
+  color: var(--impact-soft-text);
+  font-size: 12.5px;
+}
+
+.impact-step-index {
+  color: var(--impact-accent);
+  opacity: 0.4;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.35s ease;
+}
+
+.impact-step.is-active .impact-step-index {
+  opacity: 1;
+}
+
+/* the rail fills as the story plays */
+
+.impact-rail {
+  position: absolute;
+  top: 56px;
+  bottom: -11px;
+  left: 22px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--impact-border);
+  overflow: hidden;
+}
+
+.impact-rail-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--impact-accent);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.impact-rail-fill.is-full {
+  transform: scaleY(1);
+}
+
+.impact-rail-fill.is-running {
+  animation: impactRail var(--impact-ms, 5600ms) linear forwards;
+}
+
+.impact-step-panel {
+  overflow: hidden;
+  padding-left: 66px;
+}
+
+.impact-step-panel-inner {
+  padding: 6px 4px 10px 0;
+}
+
+.impact-step-label {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--impact-accent-strong);
+  font-size: 9.5px;
+  font-weight: 850;
+  letter-spacing: 1.6px;
+}
+
+.impact-step-panel h4 {
+  margin: 0 0 9px;
+  color: var(--impact-heading);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.4px;
+}
+
+.impact-step-panel p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--impact-muted);
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+/* =====================================================
+   BELIEF
+===================================================== */
+
+.impact-belief {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  margin-top: 110px;
+  padding-top: 64px;
+  border-top: 1px solid var(--impact-border);
+}
+
+.impact-belief-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+}
+
+.impact-echo {
+  position: absolute;
+  inset: 22px;
+  border: 1px solid var(--impact-accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: impactEcho 3.6s ease-out infinite;
+}
+
+.impact-echo:nth-child(2) {
+  animation-delay: 1.2s;
+}
+
+.impact-echo:nth-child(3) {
+  animation-delay: 2.4s;
+}
+
+.impact-belief-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border: 1px solid var(--impact-accent-border);
+  border-radius: 50%;
+  background: var(--impact-accent-soft);
+  color: var(--impact-accent-strong);
+}
+
+.impact-belief-body {
+  min-width: 0;
+}
+
+.impact-belief-body h3 {
+  max-width: 17ch;
+  margin: 0;
+  color: var(--impact-heading);
+  font-size: clamp(28px, 4.6vw, 60px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.impact-word.is-accent {
+  color: var(--impact-accent-strong);
+}
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes impactPulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 12px var(--impact-accent);
+  }
+
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 3px var(--impact-accent);
+  }
+}
+
+@keyframes impactRipple {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.3);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes impactSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes impactBurst {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+
+  55% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes impactScan {
+  from {
+    stroke-dashoffset: 22;
+  }
+
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes impactRail {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes impactFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes impactEcho {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.7);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1050px) {
+  .impact-section {
+    padding: 90px 5%;
+  }
+
+  .impact-head-foot {
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .impact-board {
+    gap: 36px;
+  }
+
+  .impact-step-panel {
+    padding-left: 60px;
+  }
+
+  .impact-step-btn {
+    gap: 16px;
+  }
+
+  .impact-step-verb {
+    font-size: 21px;
+  }
+}
+
+/* =====================================================
+   STACKED LAYOUT
+===================================================== */
+
+@media (max-width: 900px) {
+  .impact-board-head {
+    margin: 76px 0 34px;
+  }
+
+  .impact-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .impact-step-panel {
+    padding-left: 62px;
+  }
+
+  .impact-step-panel p {
+    max-width: 60ch;
+  }
+
+  .impact-belief {
+    margin-top: 90px;
+    padding-top: 52px;
+  }
+}
+
+/* =====================================================
+   SMALL TABLET
+===================================================== */
+
+@media (max-width: 768px) {
+  .impact-head-foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .impact-head-pulse {
+    height: 32px;
+  }
+
+  .impact-belief {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .impact-belief-mark {
+    width: 84px;
+    height: 84px;
+  }
+
+  .impact-echo {
+    inset: 14px;
+  }
+
+  .impact-belief-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .impact-belief-body h3 {
+    max-width: 14ch;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 550px) {
+  .impact-section {
+    padding: 75px 20px 70px;
+  }
+
+  .impact-eyebrow {
+    margin-bottom: 22px;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+
+  .impact-head h2 {
+    font-size: clamp(30px, 8.6vw, 42px);
+    letter-spacing: -0.03em;
+  }
+
+  .impact-head-foot p {
+    font-size: 13px;
+    line-height: 1.85;
+  }
+
+  .impact-board-head {
+    margin: 62px 0 28px;
+  }
+
+  .impact-board-head h3 {
+    font-size: 27px;
+  }
+
+  .impact-scene {
+    border-radius: 20px;
+  }
+
+  .impact-scene-bar {
+    padding: 11px 12px 11px 14px;
+  }
+
+  .impact-live {
+    gap: 7px;
+    font-size: 8.5px;
+    letter-spacing: 1.1px;
+  }
+
+  .impact-scene-foot {
+    padding: 14px 14px 14px;
+  }
+
+  .impact-foot-row {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .impact-caption {
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .impact-status {
+    font-size: 9px;
+  }
+
+  .impact-ecg {
+    height: 44px;
+  }
+
+  .impact-step-btn {
+    gap: 14px;
+  }
+
+  .impact-step-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .impact-rail {
+    left: 20px;
+    top: 52px;
+  }
+
+  .impact-step-verb {
+    font-size: 20px;
+  }
+
+  .impact-step-flow {
+    font-size: 12px;
+  }
+
+  .impact-step-panel {
+    padding-left: 56px;
+  }
+
+  .impact-step-panel h4 {
+    font-size: 18px;
+  }
+
+  .impact-step-panel p {
+    font-size: 13px;
+  }
+
+  .impact-belief {
+    margin-top: 70px;
+    padding-top: 42px;
+  }
+
+  .impact-belief-body h3 {
+    font-size: clamp(28px, 9vw, 38px);
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 370px) {
+  .impact-section {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .impact-live {
+    font-size: 7.5px;
+    letter-spacing: 0.8px;
+  }
+
+  .impact-step-panel {
+    padding-left: 0;
+  }
+
+  .impact-step-panel-inner {
+    padding-top: 12px;
+  }
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-section *,
+  .impact-section *::before,
+  .impact-section *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .impact-ecg-scan,
+  .impact-pin-ripple,
+  .impact-node-pulse,
+  .impact-echo {
+    display: none;
+  }
+}

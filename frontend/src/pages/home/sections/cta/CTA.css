@@ -1,0 +1,1088 @@
+/* =====================================================
+   CIVICPULSE — FINAL CTA SECTION
+===================================================== */
+
+.cta-section {
+  --cta-bg: #f7fafb;
+  --cta-accent: #0ba995;
+  --cta-text: #18313b;
+  --cta-muted: #617780;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 780px;
+  padding: 120px 6% 90px;
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cta-section *,
+.cta-section *::before,
+.cta-section *::after {
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.cta-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cta-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(130px);
+}
+
+.cta-glow-one {
+  width: 700px;
+  height: 700px;
+  top: -300px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(67, 238, 224, 0.13);
+}
+
+.cta-glow-two {
+  width: 450px;
+  height: 450px;
+  bottom: -200px;
+  right: -100px;
+  background: rgba(30, 112, 150, 0.1);
+}
+
+.cta-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  background-image:
+    linear-gradient(rgba(67, 238, 224, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(67, 238, 224, 0.1) 1px, transparent 1px);
+  background-size: 65px 65px;
+  mask-image: radial-gradient(
+    ellipse at center,
+    black,
+    transparent 85%
+  );
+}
+
+/* PARTICLES */
+
+.cta-particle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cta-accent);
+  box-shadow: 0 0 15px rgba(67, 238, 224, 0.8);
+}
+
+/* =====================================================
+   CONTAINER
+===================================================== */
+
+.cta-container {
+  position: relative;
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* =====================================================
+   EYEBROW
+===================================================== */
+
+.cta-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 18px;
+  margin-bottom: 32px;
+  border: 1px solid var(--cta-accent-border, rgba(11, 169, 149, 0.25));
+  border-radius: 50px;
+  background: var(--cta-accent-soft, rgba(11, 169, 149, 0.07));
+  color: var(--cta-accent);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 2px;
+}
+
+.cta-eyebrow svg {
+  animation: ctaSparkle 2s infinite;
+}
+
+/* =====================================================
+   MAIN HEADING
+===================================================== */
+
+.cta-heading {
+  position: relative;
+  z-index: 2;
+}
+
+.cta-heading h2 {
+  margin: 0;
+  color: var(--cta-heading, #102a35);
+  font-size: clamp(48px, 7.5vw, 91px);
+  font-weight: 900;
+  line-height: 1.03;
+  letter-spacing: -4px;
+}
+
+.cta-heading h2 > .cta-line-accent {
+  color: var(--cta-accent);
+}
+
+.cta-heading .cta-line-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(67, 238, 224, 0.75);
+}
+
+.cta-heading p {
+  max-width: 650px;
+  margin: 29px auto 0;
+  color: var(--cta-muted);
+  font-size: 15px;
+  line-height: 1.95;
+}
+
+/* =====================================================
+   CTA ACTIONS
+===================================================== */
+
+.cta-actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 39px;
+}
+
+.cta-primary-button,
+.cta-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-height: 56px;
+  padding: 0 25px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.cta-primary-button {
+  border: 1px solid var(--cta-accent);
+  background: var(--cta-accent);
+  color: #07151a;
+  box-shadow: 0 8px 30px rgba(67, 238, 224, 0.13);
+}
+
+.cta-primary-button:hover {
+  background: #76fff2;
+  color: #07151a;
+}
+
+.cta-primary-button svg {
+  transition: transform 0.3s ease;
+}
+
+.cta-primary-button:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.cta-secondary-button {
+  border: 1px solid var(--cta-accent-border, rgba(11, 169, 149, 0.22));
+  background: var(--cta-accent-soft, rgba(11, 169, 149, 0.06));
+  color: var(--cta-secondary-text, #35515b);
+}
+
+.cta-secondary-button:hover {
+  background: rgba(67, 238, 224, 0.1);
+  color: var(--cta-accent);
+}
+
+/* =====================================================
+   PRINCIPLES
+===================================================== */
+
+.cta-principles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 35px;
+  max-width: 850px;
+  margin: 95px auto 0;
+  padding: 30px 25px;
+  border-top: 1px solid var(--cta-divider, rgba(26, 74, 83, 0.13));
+  border-bottom: 1px solid var(--cta-divider, rgba(26, 74, 83, 0.13));
+}
+
+.cta-principle {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+}
+
+.cta-principle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border: 1px solid var(--cta-accent-border, rgba(11, 169, 149, 0.2));
+  border-radius: 12px;
+  background: var(--cta-accent-soft, rgba(11, 169, 149, 0.07));
+  color: var(--cta-accent);
+}
+
+.cta-principle > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cta-principle strong {
+  color: var(--cta-principle-title, #18313b);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cta-principle span {
+  color: var(--cta-principle-muted, #71858d);
+  font-size: 10px;
+}
+
+.cta-principle-divider {
+  width: 1px;
+  height: 38px;
+  flex-shrink: 0;
+  background: var(--cta-divider, rgba(26, 74, 83, 0.16));
+}
+
+/* =====================================================
+   FINAL MESSAGE
+===================================================== */
+
+.cta-final-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 50px;
+}
+
+.cta-heart-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid var(--cta-accent-border, rgba(11, 169, 149, 0.2));
+  border-radius: 50%;
+  background: var(--cta-accent-soft, rgba(11, 169, 149, 0.08));
+  color: var(--cta-accent);
+}
+
+.cta-final-message p {
+  margin: 0;
+  color: var(--cta-final-muted, #617780);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.cta-final-message p strong {
+  color: var(--cta-accent);
+}
+
+/* =====================================================
+   ORBIT
+===================================================== */
+
+.cta-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 650px;
+  height: 650px;
+  border: 1px solid rgba(67, 238, 224, 0.055);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cta-orbit::before {
+  content: "";
+  position: absolute;
+  inset: 45px;
+  border: 1px dashed rgba(67, 238, 224, 0.07);
+  border-radius: 50%;
+}
+
+.cta-orbit span {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cta-accent);
+  box-shadow: 0 0 15px var(--cta-accent);
+}
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes ctaSparkle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(20deg) scale(1.2);
+  }
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 900px) {
+  .cta-section {
+    padding: 100px 5% 80px;
+  }
+
+  .cta-principles {
+    gap: 20px;
+  }
+
+  .cta-principle {
+    gap: 9px;
+  }
+
+  .cta-orbit {
+    width: 550px;
+    height: 550px;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 650px) {
+  .cta-section {
+    min-height: auto;
+    padding: 85px 20px 75px;
+  }
+
+  .cta-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    margin-bottom: 28px;
+  }
+
+  .cta-heading h2 {
+    font-size: clamp(42px, 11vw, 59px);
+    letter-spacing: -2px;
+  }
+
+  .cta-heading p {
+    margin-top: 22px;
+    font-size: 13px;
+    line-height: 1.85;
+  }
+
+  .cta-actions {
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 30px;
+  }
+
+  .cta-primary-button,
+  .cta-secondary-button {
+    width: 100%;
+    max-width: 320px;
+    min-height: 54px;
+    font-size: 12px;
+  }
+
+  .cta-principles {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    margin-top: 65px;
+    padding: 27px 12px;
+  }
+
+  .cta-principle {
+    width: 100%;
+  }
+
+  .cta-principle-divider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .cta-final-message {
+    align-items: flex-start;
+    margin-top: 35px;
+    text-align: left;
+  }
+
+  .cta-final-message p {
+    font-size: 10px;
+  }
+
+  .cta-orbit {
+    width: 420px;
+    height: 420px;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+  .cta-section {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .cta-heading h2 {
+    font-size: 39px;
+  }
+
+  .cta-orbit {
+    width: 350px;
+    height: 350px;
+  }
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-section *,
+  .cta-section *::before,
+  .cta-section *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =====================================================
+   CIVICPULSE CTA — LIGHT MODE DEFAULT / DARK MODE
+===================================================== */
+
+.cta-section {
+  --cta-bg: #f7fafb;
+  --cta-accent: #0ba995;
+  --cta-accent-strong: #078878;
+  --cta-accent-soft: rgba(11, 169, 149, 0.075);
+  --cta-accent-border: rgba(11, 169, 149, 0.22);
+  --cta-text: #18313b;
+  --cta-heading: #102a35;
+  --cta-muted: #617780;
+  --cta-secondary-text: #35515b;
+  --cta-secondary-bg: rgba(11, 169, 149, 0.045);
+  --cta-principle-title: #18313b;
+  --cta-principle-muted: #71858d;
+  --cta-final-muted: #617780;
+  --cta-divider: rgba(26, 74, 83, 0.13);
+  --cta-panel: #ffffff;
+  --cta-shadow: 0 12px 35px rgba(25, 65, 72, 0.08);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+.cta-section .cta-glow-one {
+  background: rgba(11, 169, 149, 0.10);
+}
+
+.cta-section .cta-glow-two {
+  background: rgba(48, 147, 175, 0.08);
+}
+
+.cta-section .cta-grid {
+  opacity: 0.7;
+  background-image:
+    linear-gradient(rgba(11, 169, 149, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 169, 149, 0.065) 1px, transparent 1px);
+}
+
+.cta-section .cta-particle {
+  background: var(--cta-accent);
+  box-shadow: 0 0 15px rgba(11, 169, 149, 0.45);
+}
+
+.cta-section .cta-eyebrow {
+  border-color: var(--cta-accent-border);
+  background: var(--cta-accent-soft);
+  color: var(--cta-accent-strong);
+}
+
+.cta-section .cta-heading h2 {
+  color: var(--cta-heading);
+}
+
+.cta-section .cta-heading h2 > .cta-line-accent {
+  color: var(--cta-accent-strong);
+}
+
+.cta-section .cta-heading .cta-line-outline {
+  -webkit-text-stroke: 1.5px rgba(11, 169, 149, 0.75);
+}
+
+.cta-section .cta-heading p {
+  color: var(--cta-muted);
+}
+
+.cta-section .cta-primary-button {
+  border-color: var(--cta-accent);
+  background: var(--cta-accent);
+  color: #ffffff;
+  box-shadow: 0 8px 28px rgba(11, 169, 149, 0.18);
+}
+
+.cta-section .cta-primary-button:hover {
+  background: #078878;
+  color: #ffffff;
+}
+
+.cta-section .cta-secondary-button {
+  border-color: var(--cta-accent-border);
+  background: var(--cta-secondary-bg);
+  color: var(--cta-secondary-text);
+}
+
+.cta-section .cta-secondary-button:hover {
+  background: rgba(11, 169, 149, 0.10);
+  color: var(--cta-accent-strong);
+}
+
+.cta-section .cta-principles {
+  border-top-color: var(--cta-divider);
+  border-bottom-color: var(--cta-divider);
+}
+
+.cta-section .cta-principle-icon {
+  border-color: var(--cta-accent-border);
+  background: var(--cta-accent-soft);
+  color: var(--cta-accent-strong);
+}
+
+.cta-section .cta-principle strong {
+  color: var(--cta-principle-title);
+}
+
+.cta-section .cta-principle span {
+  color: var(--cta-principle-muted);
+}
+
+.cta-section .cta-principle-divider {
+  background: var(--cta-divider);
+}
+
+.cta-section .cta-heart-icon {
+  border-color: var(--cta-accent-border);
+  background: var(--cta-accent-soft);
+  color: var(--cta-accent-strong);
+}
+
+.cta-section .cta-final-message p {
+  color: var(--cta-final-muted);
+}
+
+.cta-section .cta-final-message p strong {
+  color: var(--cta-accent-strong);
+}
+
+.cta-section .cta-orbit {
+  border-color: rgba(11, 169, 149, 0.10);
+}
+
+.cta-section .cta-orbit::before {
+  border-color: rgba(11, 169, 149, 0.11);
+}
+
+.cta-section .cta-orbit span {
+  background: var(--cta-accent);
+  box-shadow: 0 0 15px var(--cta-accent);
+}
+
+/* Dark theme compatibility */
+html[data-theme="dark"] .cta-section,
+body[data-theme="dark"] .cta-section,
+[data-theme="dark"] .cta-section,
+html.dark .cta-section,
+body.dark .cta-section,
+.dark .cta-section,
+.dark-mode .cta-section,
+.dark-theme .cta-section,
+body.dark-mode .cta-section,
+body.dark-theme .cta-section {
+  --cta-bg: #070e17;
+  --cta-accent: #43eee0;
+  --cta-accent-strong: #43eee0;
+  --cta-accent-soft: rgba(67, 238, 224, 0.07);
+  --cta-accent-border: rgba(67, 238, 224, 0.25);
+  --cta-text: #f3f8f8;
+  --cta-heading: #f5f9fa;
+  --cta-muted: #9baab4;
+  --cta-secondary-text: #d8e7e9;
+  --cta-secondary-bg: rgba(67, 238, 224, 0.05);
+  --cta-principle-title: #edf5f6;
+  --cta-principle-muted: #879ba3;
+  --cta-final-muted: #93a5ad;
+  --cta-divider: rgba(150, 190, 195, 0.15);
+  --cta-panel: #101c28;
+  --cta-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+}
+
+html[data-theme="dark"] .cta-section .cta-glow-one,
+body[data-theme="dark"] .cta-section .cta-glow-one,
+[data-theme="dark"] .cta-section .cta-glow-one,
+html.dark .cta-section .cta-glow-one,
+body.dark .cta-section .cta-glow-one,
+.dark .cta-section .cta-glow-one,
+.dark-mode .cta-section .cta-glow-one,
+.dark-theme .cta-section .cta-glow-one,
+body.dark-mode .cta-section .cta-glow-one,
+body.dark-theme .cta-section .cta-glow-one {
+  background: rgba(67, 238, 224, 0.13);
+}
+
+html[data-theme="dark"] .cta-section .cta-glow-two,
+body[data-theme="dark"] .cta-section .cta-glow-two,
+[data-theme="dark"] .cta-section .cta-glow-two,
+html.dark .cta-section .cta-glow-two,
+body.dark .cta-section .cta-glow-two,
+.dark .cta-section .cta-glow-two,
+.dark-mode .cta-section .cta-glow-two,
+.dark-theme .cta-section .cta-glow-two,
+body.dark-mode .cta-section .cta-glow-two,
+body.dark-theme .cta-section .cta-glow-two {
+  background: rgba(30, 112, 150, 0.1);
+}
+
+html[data-theme="dark"] .cta-section .cta-grid,
+body[data-theme="dark"] .cta-section .cta-grid,
+[data-theme="dark"] .cta-section .cta-grid,
+html.dark .cta-section .cta-grid,
+body.dark .cta-section .cta-grid,
+.dark .cta-section .cta-grid,
+.dark-mode .cta-section .cta-grid,
+.dark-theme .cta-section .cta-grid,
+body.dark-mode .cta-section .cta-grid,
+body.dark-theme .cta-section .cta-grid {
+  opacity: 0.12;
+  background-image:
+    linear-gradient(rgba(67, 238, 224, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(67, 238, 224, 0.1) 1px, transparent 1px);
+}
+
+html[data-theme="dark"] .cta-section .cta-heading h2,
+body[data-theme="dark"] .cta-section .cta-heading h2,
+[data-theme="dark"] .cta-section .cta-heading h2,
+html.dark .cta-section .cta-heading h2,
+body.dark .cta-section .cta-heading h2,
+.dark .cta-section .cta-heading h2,
+.dark-mode .cta-section .cta-heading h2,
+.dark-theme .cta-section .cta-heading h2,
+body.dark-mode .cta-section .cta-heading h2,
+body.dark-theme .cta-section .cta-heading h2 {
+  color: #f5f9fa;
+}
+
+html[data-theme="dark"] .cta-section .cta-primary-button,
+body[data-theme="dark"] .cta-section .cta-primary-button,
+[data-theme="dark"] .cta-section .cta-primary-button,
+html.dark .cta-section .cta-primary-button,
+body.dark .cta-section .cta-primary-button,
+.dark .cta-section .cta-primary-button,
+.dark-mode .cta-section .cta-primary-button,
+.dark-theme .cta-section .cta-primary-button,
+body.dark-mode .cta-section .cta-primary-button,
+body.dark-theme .cta-section .cta-primary-button {
+  color: #07151a;
+}
+
+html[data-theme="dark"] .cta-section .cta-primary-button:hover,
+body[data-theme="dark"] .cta-section .cta-primary-button:hover,
+[data-theme="dark"] .cta-section .cta-primary-button:hover,
+html.dark .cta-section .cta-primary-button:hover,
+body.dark .cta-section .cta-primary-button:hover,
+.dark .cta-section .cta-primary-button:hover,
+.dark-mode .cta-section .cta-primary-button:hover,
+.dark-theme .cta-section .cta-primary-button:hover,
+body.dark-mode .cta-section .cta-primary-button:hover,
+body.dark-theme .cta-section .cta-primary-button:hover {
+  background: #76fff2;
+  color: #07151a;
+}
+
+html[data-theme="dark"] .cta-section .cta-secondary-button,
+body[data-theme="dark"] .cta-section .cta-secondary-button,
+[data-theme="dark"] .cta-section .cta-secondary-button,
+html.dark .cta-section .cta-secondary-button,
+body.dark .cta-section .cta-secondary-button,
+.dark .cta-section .cta-secondary-button,
+.dark-mode .cta-section .cta-secondary-button,
+.dark-theme .cta-section .cta-secondary-button,
+body.dark-mode .cta-section .cta-secondary-button,
+body.dark-theme .cta-section .cta-secondary-button {
+  color: #d8e7e9;
+}
+
+html[data-theme="dark"] .cta-section .cta-principle strong,
+body[data-theme="dark"] .cta-section .cta-principle strong,
+[data-theme="dark"] .cta-section .cta-principle strong,
+html.dark .cta-section .cta-principle strong,
+body.dark .cta-section .cta-principle strong,
+.dark .cta-section .cta-principle strong,
+.dark-mode .cta-section .cta-principle strong,
+.dark-theme .cta-section .cta-principle strong,
+body.dark-mode .cta-section .cta-principle strong,
+body.dark-theme .cta-section .cta-principle strong {
+  color: #edf5f6;
+}
+
+html[data-theme="dark"] .cta-section .cta-final-message p,
+body[data-theme="dark"] .cta-section .cta-final-message p,
+[data-theme="dark"] .cta-section .cta-final-message p,
+html.dark .cta-section .cta-final-message p,
+body.dark .cta-section .cta-final-message p,
+.dark .cta-section .cta-final-message p,
+.dark-mode .cta-section .cta-final-message p,
+.dark-theme .cta-section .cta-final-message p,
+body.dark-mode .cta-section .cta-final-message p,
+body.dark-theme .cta-section .cta-final-message p {
+  color: #93a5ad;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .cta-section *,
+  .cta-section *::before,
+  .cta-section *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =====================================================
+   MOTION LAYER
+   headline lines, heartbeat, principle cycle, cursor light
+===================================================== */
+
+.cta-section {
+  --cta-on-accent: #ffffff;
+  --cta-glow-ring: rgba(11, 169, 149, 0.3);
+  --cta-grid-hot: rgba(11, 169, 149, 0.22);
+  --cta-torch: rgba(11, 169, 149, 0.09);
+}
+
+html[data-theme="dark"] .cta-section,
+body[data-theme="dark"] .cta-section,
+[data-theme="dark"] .cta-section,
+html.dark .cta-section,
+body.dark .cta-section,
+.dark .cta-section,
+.dark-mode .cta-section,
+.dark-theme .cta-section,
+body.dark-mode .cta-section,
+body.dark-theme .cta-section {
+  --cta-on-accent: #07151a;
+  --cta-glow-ring: rgba(67, 238, 224, 0.32);
+  --cta-grid-hot: rgba(67, 238, 224, 0.28);
+  --cta-torch: rgba(67, 238, 224, 0.08);
+}
+
+html[data-theme="dark"] .cta-section .cta-heading .cta-line-outline,
+body[data-theme="dark"] .cta-section .cta-heading .cta-line-outline,
+[data-theme="dark"] .cta-section .cta-heading .cta-line-outline,
+html.dark .cta-section .cta-heading .cta-line-outline,
+body.dark .cta-section .cta-heading .cta-line-outline,
+.dark .cta-section .cta-heading .cta-line-outline,
+.dark-mode .cta-section .cta-heading .cta-line-outline,
+.dark-theme .cta-section .cta-heading .cta-line-outline,
+body.dark-mode .cta-section .cta-heading .cta-line-outline,
+body.dark-theme .cta-section .cta-heading .cta-line-outline {
+  -webkit-text-stroke-color: rgba(67, 238, 224, 0.8);
+}
+
+/* cursor light */
+
+.cta-grid-lit,
+.cta-torch {
+  position: absolute;
+  inset: 0;
+  opacity: var(--glow, 0);
+  transition: opacity 0.6s ease;
+}
+
+.cta-grid-lit {
+  background-image:
+    linear-gradient(var(--cta-grid-hot) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cta-grid-hot) 1px, transparent 1px);
+  background-size: 65px 65px;
+  -webkit-mask-image: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    #000,
+    transparent
+  );
+  mask-image: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    #000,
+    transparent
+  );
+}
+
+.cta-torch {
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    var(--cta-torch),
+    transparent 70%
+  );
+}
+
+/* headline: every line rises out of its own mask */
+
+.cta-heading h2 .cta-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.02em 0.06em 0.08em;
+  margin: 0 -0.06em;
+  line-height: 1;
+}
+
+.cta-heading h2 .cta-line-inner {
+  display: block;
+  will-change: transform;
+}
+
+/* heartbeat under the headline */
+
+.cta-heading .cta-ecg {
+  display: block;
+  width: min(300px, 62%);
+  height: 30px;
+  margin: 26px auto 0;
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.cta-ecg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cta-ecg-base {
+  stroke: var(--cta-accent);
+  stroke-width: 1.6;
+  opacity: 0.5;
+}
+
+.cta-ecg-scan {
+  stroke: var(--cta-accent);
+  stroke-width: 3;
+  stroke-dasharray: 7 93;
+  filter: drop-shadow(0 0 5px var(--cta-accent));
+  opacity: 0;
+  animation: ctaScan 3.8s linear 2.6s infinite;
+}
+
+.cta-heading .cta-ecg + p {
+  margin-top: 22px;
+}
+
+/* primary button: a glint passes over on hover */
+
+.cta-primary-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-primary-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+.cta-primary-button:hover::before {
+  left: 130%;
+  transition: left 0.75s ease;
+}
+
+.cta-section a:focus-visible {
+  outline: 2px solid var(--cta-accent);
+  outline-offset: 4px;
+}
+
+/* principles: edge lines draw in, icons light up one after another */
+
+.cta-principles {
+  position: relative;
+}
+
+.cta-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cta-accent), transparent);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.cta-rule-top {
+  top: -1px;
+}
+
+.cta-rule-bottom {
+  bottom: -1px;
+}
+
+.cta-principle-icon {
+  animation: ctaIconCycle 9s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 3s + 2s);
+}
+
+/* heart: soft rings leave with every beat */
+
+.cta-heart-icon {
+  position: relative;
+}
+
+.cta-heart-ring {
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid var(--cta-accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: ctaHeartRing 2s ease-out infinite;
+}
+
+.cta-heart-ring:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.cta-heart-icon svg {
+  position: relative;
+}
+
+@keyframes ctaScan {
+  0% {
+    stroke-dashoffset: 7;
+    opacity: 1;
+  }
+
+  62% {
+    stroke-dashoffset: -100;
+    opacity: 1;
+  }
+
+  63%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+@keyframes ctaIconCycle {
+  0%,
+  4%,
+  36%,
+  100% {
+    background: var(--cta-accent-soft);
+    color: var(--cta-accent-strong);
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  12%,
+  26% {
+    background: var(--cta-accent);
+    color: var(--cta-on-accent);
+    box-shadow: 0 0 0 6px var(--cta-accent-soft), 0 8px 22px var(--cta-glow-ring);
+  }
+}
+
+@keyframes ctaHeartRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .cta-heading .cta-ecg {
+    margin-top: 20px;
+  }
+
+  .cta-heading .cta-ecg + p {
+    margin-top: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-ecg-scan,
+  .cta-heart-ring,
+  .cta-grid-lit,
+  .cta-torch,
+  .cta-primary-button::before {
+    display: none;
+  }
+
+  .cta-principle-icon {
+    animation: none;
+  }
+}

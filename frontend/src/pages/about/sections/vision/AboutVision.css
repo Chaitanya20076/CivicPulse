@@ -1,0 +1,120 @@
+/* CIVICPULSE ABOUT — VISION & MISSION */
+.about-vision {
+  --v-bg: #07151b;
+  --v-panel: rgba(14, 34, 41, .88);
+  --v-panel-2: rgba(17, 43, 48, .72);
+  --v-line: rgba(156, 205, 202, .16);
+  --v-title: #f1fbf8;
+  --v-copy: #b0c5c4;
+  --v-muted: #77918f;
+  --v-accent: #4ce2cc;
+  --v-accent-dark: #1aa994;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 116px 6% 108px;
+  color: var(--v-copy);
+  background: var(--v-bg);
+}
+.about-vision *, .about-vision *::before, .about-vision *::after { box-sizing: border-box; }
+html[data-theme="light"] .about-vision, body[data-theme="light"] .about-vision,
+[data-theme="light"] .about-vision, html:not(.dark):not([data-theme="dark"]) .about-vision {
+  /* This section intentionally uses a deep, cinematic contrast panel in both themes. */
+}
+.vision-atmosphere { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.vision-grid {
+  position: absolute; inset: 0; opacity: .2;
+  background-image: linear-gradient(rgba(76,226,204,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(76,226,204,.08) 1px, transparent 1px);
+  background-size: 62px 62px;
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 82%, transparent);
+}
+.vision-glow { position: absolute; width: 480px; height: 480px; border-radius: 50%; filter: blur(110px); opacity: .16; }
+.vision-glow-a { top: -240px; right: -120px; background: #13b9a4; }
+.vision-glow-b { bottom: -290px; left: -140px; background: #167b91; opacity: .13; }
+.about-vision-shell { width: min(1240px, 100%); margin: 0 auto; }
+.vision-eyebrow { display: flex; align-items: center; gap: 11px; margin-bottom: 27px; color: var(--v-accent); font-size: 10px; font-weight: 850; letter-spacing: .19em; }
+.vision-eyebrow-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--v-accent); box-shadow: 0 0 0 5px rgba(76,226,204,.12), 0 0 18px rgba(76,226,204,.8); }
+.vision-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 45px; margin-bottom: 55px; }
+.vision-head-row h2 { margin: 0; color: var(--v-title); font-size: clamp(40px, 6.2vw, 76px); font-weight: 850; line-height: .99; letter-spacing: -.065em; }
+.vision-head-row h2 span { color: var(--v-accent); }
+.vision-head-row > p { max-width: 285px; margin: 0 0 7px; color: var(--v-muted); font-size: 14px; line-height: 1.8; }
+.vision-cards { display: grid; grid-template-columns: .92fr 1.08fr; gap: 20px; perspective: 1200px; }
+.vision-card { position: relative; overflow: hidden; min-width: 0; border: 1px solid var(--v-line); border-radius: 24px; background: linear-gradient(145deg, rgba(19,48,54,.96), rgba(9,26,33,.96)); box-shadow: 0 25px 80px rgba(0,0,0,.2); transform-style: preserve-3d; }
+.vision-card-main { min-height: 610px; padding: 27px 29px 24px; }
+.vision-card-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; }
+.vision-card-index { color: #8ca9a5; font-size: 9px; font-weight: 850; letter-spacing: .17em; }
+.vision-card-icon { display: grid; place-items: center; width: 41px; height: 41px; border: 1px solid rgba(76,226,204,.24); border-radius: 13px; color: var(--v-accent); background: rgba(76,226,204,.08); }
+.vision-orbit-art { position: absolute; top: 85px; right: 22px; width: 260px; height: 260px; opacity: .85; }
+.orbit { position: absolute; border: 1px solid rgba(76,226,204,.2); border-radius: 50%; }
+.orbit-outer { inset: 0; border-style: dashed; }
+.orbit-middle { inset: 28px; border-color: rgba(76,226,204,.32); }
+.orbit-core { position: absolute; inset: 77px; display: grid; place-items: center; border: 1px solid rgba(76,226,204,.45); border-radius: 50%; color: var(--v-accent); background: radial-gradient(circle, rgba(76,226,204,.19), rgba(76,226,204,.025) 70%); box-shadow: 0 0 55px rgba(76,226,204,.12), inset 0 0 25px rgba(76,226,204,.08); }
+.orbit-node { position: absolute; width: 9px; height: 9px; border: 2px solid #09232a; border-radius: 50%; background: var(--v-accent); box-shadow: 0 0 15px rgba(76,226,204,.9); }
+.orbit-node-one { top: 22px; left: 62px; }.orbit-node-two { right: 12px; top: 119px; }.orbit-node-three { bottom: 33px; left: 39px; }
+.vision-card-copy { position: absolute; z-index: 1; left: 30px; right: 25px; bottom: 93px; }
+.vision-kicker { display: block; margin-bottom: 15px; color: var(--v-accent); font-size: 9px; font-weight: 850; letter-spacing: .17em; }
+.vision-card-copy h3, .mission-intro h3 { margin: 0; color: var(--v-title); font-size: clamp(30px, 3.4vw, 43px); line-height: 1.08; letter-spacing: -.055em; font-weight: 800; }
+.vision-card-copy h3 em, .mission-intro h3 em { color: var(--v-accent); font-style: normal; }
+.vision-card-copy p { max-width: 390px; margin: 17px 0 0; color: var(--v-muted); font-size: 13px; line-height: 1.8; }
+.vision-card-bottom { position: absolute; right: 28px; bottom: 25px; left: 28px; display: flex; align-items: center; justify-content: space-between; padding-top: 17px; border-top: 1px solid var(--v-line); color: #8ba7a3; font-size: 8px; font-weight: 850; letter-spacing: .13em; }
+.vision-card-bottom svg { color: var(--v-accent); }
+.vision-mission-card { padding: 27px 29px 22px; }
+.mission-icon { color: #d6b878; border-color: rgba(214,184,120,.25); background: rgba(214,184,120,.08); }
+.mission-intro { margin-top: 40px; }
+.mission-intro .vision-kicker { color: #d6b878; }
+.mission-intro h3 { font-size: clamp(29px, 3.1vw, 39px); }
+.mission-intro h3 em { color: #d6b878; }
+.mission-intro > p { max-width: 420px; margin: 13px 0 26px; color: var(--v-muted); font-size: 12px; line-height: 1.75; }
+.mission-steps { border-top: 1px solid var(--v-line); }
+.mission-step { display: grid; grid-template-columns: 35px 1fr 18px; gap: 13px; align-items: start; padding: 17px 0; border-bottom: 1px solid var(--v-line); }
+.mission-step-number { padding-top: 2px; color: #d6b878; font-size: 10px; font-weight: 850; letter-spacing: .08em; }
+.mission-step strong { display: block; margin-bottom: 5px; color: var(--v-title); font-size: 13px; font-weight: 750; }
+.mission-step p { max-width: 400px; margin: 0; color: var(--v-muted); font-size: 11px; line-height: 1.65; }
+.mission-step-arrow { margin-top: 2px; color: rgba(76,226,204,.65); transition: transform .25s ease; }
+.mission-step:hover .mission-step-arrow { transform: translate(3px,-3px); }
+.mission-card-foot { display: flex; align-items: center; gap: 9px; margin-top: 20px; color: #8ba7a3; font-size: 8px; font-weight: 850; letter-spacing: .13em; }
+.mission-card-foot svg { color: #d6b878; }
+.vision-principle-strip { position: relative; display: grid; grid-template-columns: 150px 1fr 42px; align-items: center; gap: 22px; margin-top: 22px; padding: 22px 25px; border: 1px solid var(--v-line); border-radius: 17px; background: rgba(13,35,42,.66); }
+.principle-lead { display: flex; align-items: center; gap: 9px; color: var(--v-accent); font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+.principle-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.principle-point { display: flex; align-items: flex-start; gap: 9px; }
+.principle-point > span { color: var(--v-accent); font-size: 9px; font-weight: 850; }
+.principle-point p { margin: 0; color: #a9bfbc; font-size: 10px; line-height: 1.55; }
+.principle-orbit { justify-self: end; color: rgba(76,226,204,.55); }
+
+@media (max-width: 900px) {
+  .about-vision { padding: 90px 5%; }
+  .vision-cards { grid-template-columns: 1fr; }
+  .vision-card-main { min-height: 560px; }
+  .vision-mission-card { min-height: 0; }
+  .vision-head-row { gap: 25px; }
+  .vision-principle-strip { grid-template-columns: 1fr 35px; }
+  .principle-lead { grid-column: 1 / -1; }
+  .principle-points { grid-column: 1; }
+  .principle-orbit { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 600px) {
+  .about-vision { padding: 76px 20px 72px; }
+  .vision-eyebrow { font-size: 9px; letter-spacing: .14em; }
+  .vision-head-row { display: block; margin-bottom: 34px; }
+  .vision-head-row h2 { font-size: clamp(38px, 11.8vw, 55px); }
+  .vision-head-row > p { max-width: 320px; margin-top: 19px; font-size: 12px; }
+  .vision-card-main { min-height: 535px; padding: 21px 19px; }
+  .vision-orbit-art { top: 76px; right: -18px; transform: scale(.8); transform-origin: top right; }
+  .vision-card-copy { left: 20px; right: 18px; bottom: 83px; }
+  .vision-card-copy h3 { font-size: 36px; }
+  .vision-card-copy p { max-width: 310px; font-size: 12px; }
+  .vision-card-bottom { left: 19px; right: 19px; bottom: 20px; font-size: 7px; }
+  .vision-mission-card { padding: 21px 19px; }
+  .mission-intro { margin-top: 31px; }
+  .mission-intro h3 { font-size: 33px; }
+  .mission-step { grid-template-columns: 27px 1fr 15px; gap: 9px; padding: 15px 0; }
+  .mission-step p { font-size: 10px; }
+  .vision-principle-strip { display: block; padding: 19px; }
+  .principle-points { display: flex; flex-direction: column; gap: 13px; margin-top: 19px; }
+  .principle-point p { font-size: 11px; }
+  .principle-orbit { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission-step-arrow { transition: none; }
+}

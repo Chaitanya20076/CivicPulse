@@ -1,0 +1,1034 @@
+/* =====================================================
+   CIVICPULSE — ABOUT PAGE HERO
+   Light mode default / Dark mode supported
+===================================================== */
+
+.about-hero {
+  --about-bg: #f5faf9;
+  --about-surface: #ffffff;
+  --about-heading: #102a35;
+  --about-text: #18313b;
+  --about-muted: #617780;
+  --about-accent: #0ba995;
+  --about-accent-strong: #078878;
+  --about-accent-soft: rgba(11, 169, 149, 0.08);
+  --about-border: rgba(26, 74, 83, 0.14);
+  --about-grid: rgba(11, 169, 149, 0.065);
+  --about-on-accent: #ffffff;
+  --about-glow: rgba(11, 169, 149, 0.34);
+  --about-node: 53px;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: min(820px, calc(100vh - 80px));
+  padding: 105px 6% 95px;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--about-text);
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(11, 169, 149, 0.055), transparent 36%),
+    var(--about-bg);
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+.about-hero *,
+.about-hero *::before,
+.about-hero *::after {
+  box-sizing: border-box;
+}
+
+/* Theme compatibility */
+html[data-theme="dark"] .about-hero,
+body[data-theme="dark"] .about-hero,
+[data-theme="dark"] .about-hero,
+html.dark .about-hero,
+body.dark .about-hero,
+.dark .about-hero,
+.dark-mode .about-hero,
+.dark-theme .about-hero,
+body.dark-mode .about-hero,
+body.dark-theme .about-hero {
+  --about-bg: #080f18;
+  --about-surface: #101e2a;
+  --about-heading: #f4f8f9;
+  --about-text: #eaf2f4;
+  --about-muted: #a0b0b8;
+  --about-accent: #43eee0;
+  --about-accent-strong: #43eee0;
+  --about-accent-soft: rgba(67, 238, 224, 0.08);
+  --about-border: rgba(150, 190, 195, 0.16);
+  --about-grid: rgba(67, 238, 224, 0.075);
+  --about-on-accent: #07151a;
+  --about-glow: rgba(67, 238, 224, 0.3);
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(67, 238, 224, 0.075), transparent 36%),
+    var(--about-bg);
+}
+
+.about-hero a:focus-visible,
+.about-hero button:focus-visible {
+  outline: 2px solid var(--about-accent);
+  outline-offset: 4px;
+}
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.about-hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.about-hero-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+}
+
+.about-hero-glow-one {
+  width: 520px;
+  height: 520px;
+  top: -230px;
+  left: -150px;
+  background: rgba(11, 169, 149, 0.12);
+  animation: aboutDrift 18s ease-in-out infinite alternate;
+}
+
+.about-hero-glow-two {
+  width: 460px;
+  height: 460px;
+  right: -180px;
+  bottom: -190px;
+  background: rgba(36, 145, 166, 0.09);
+  animation: aboutDrift 22s ease-in-out -6s infinite alternate-reverse;
+}
+
+.about-hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.8;
+  background-image:
+    linear-gradient(var(--about-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--about-grid) 1px, transparent 1px);
+  background-size: 68px 68px;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 95%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 95%);
+}
+
+/* background orbits carry a slow satellite */
+
+.about-hero-orbit {
+  position: absolute;
+  border: 1px solid rgba(11, 169, 149, 0.12);
+  border-radius: 50%;
+}
+
+.about-hero-orbit::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--about-accent);
+  box-shadow: 0 0 12px var(--about-accent);
+}
+
+.about-hero-orbit-one {
+  width: 540px;
+  height: 540px;
+  right: -190px;
+  top: 3%;
+  animation: aboutSpin 80s linear infinite;
+}
+
+.about-hero-orbit-two {
+  width: 390px;
+  height: 390px;
+  right: -115px;
+  top: 13%;
+  animation: aboutSpin 55s linear infinite reverse;
+}
+
+.about-hero-signal {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--about-accent);
+  box-shadow: 0 0 15px var(--about-accent);
+}
+
+/* =====================================================
+   LAYOUT
+===================================================== */
+
+.about-hero-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(390px, 0.92fr);
+  align-items: center;
+  gap: clamp(45px, 7vw, 105px);
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.about-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+}
+
+.about-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 16px;
+  margin-bottom: 30px;
+  border: 1px solid var(--about-border);
+  border-radius: 50px;
+  background: var(--about-accent-soft);
+  color: var(--about-accent-strong);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.7px;
+}
+
+.about-hero-eyebrow-dot,
+.about-caption-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--about-accent);
+  box-shadow: 0 0 12px var(--about-accent);
+}
+
+.about-hero-eyebrow-dot::after,
+.about-caption-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--about-accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: aboutDotRing 2.4s ease-out infinite;
+}
+
+/* =====================================================
+   HEADLINE
+===================================================== */
+
+.about-hero-content h1 {
+  margin: 0;
+  color: var(--about-heading);
+  font-size: clamp(40px, 5.3vw, 80px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.046em;
+}
+
+/* every line rises out of its own mask */
+.about-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.05em 0.07em;
+  margin: 0 -0.05em;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+
+.about-line-inner {
+  position: relative;
+  display: inline-block;
+  will-change: transform;
+}
+
+.about-hl {
+  color: var(--about-accent-strong);
+}
+
+.about-line-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.7px var(--about-accent-strong);
+}
+
+/* "ARE HEARD." fills with colour as if the voice is heard, then lets go */
+.about-heard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--about-accent-strong);
+  -webkit-text-stroke: 0;
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  animation: aboutHeard 9s ease-in-out 2.3s infinite;
+}
+
+.about-hero-description {
+  max-width: 570px;
+  margin: 28px 0 0;
+  color: var(--about-muted);
+  font-size: 15px;
+  line-height: 1.95;
+  font-weight: 500;
+}
+
+.about-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 35px;
+}
+
+.about-hero-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-height: 54px;
+  padding: 0 22px;
+  overflow: hidden;
+  border: 1px solid var(--about-accent);
+  border-radius: 9px;
+  background: var(--about-accent);
+  color: var(--about-on-accent);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 9px 25px rgba(11, 169, 149, 0.16);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.about-hero-primary::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+.about-hero-primary:hover::before {
+  left: 130%;
+  transition: left 0.75s ease;
+}
+
+.about-hero-primary svg {
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.about-hero-primary:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.about-hero-primary:hover {
+  transform: translateY(-3px);
+  background: var(--about-accent-strong);
+  box-shadow: 0 13px 30px rgba(11, 169, 149, 0.22);
+}
+
+.about-hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--about-text);
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.about-hero-secondary:hover {
+  color: var(--about-accent-strong);
+}
+
+.about-hero-play {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  border: 1px solid var(--about-border);
+  border-radius: 50%;
+  background: var(--about-accent-soft);
+  color: var(--about-accent-strong);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.about-hero-play::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--about-accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: aboutDotRing 3s ease-out 2s infinite;
+}
+
+.about-hero-secondary:hover .about-hero-play {
+  transform: scale(1.1);
+}
+
+/* =====================================================
+   CIVICPULSE VISUAL
+   Everything is placed on one coordinate system:
+   core centre (50%, 46%), spokes to the inner ring.
+===================================================== */
+
+.about-hero-visual {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.about-visual-ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  border: 1px solid rgba(11, 169, 149, 0.18);
+  border-radius: 50%;
+}
+
+.about-visual-ring-outer {
+  width: 88%;
+  height: 88%;
+  border-style: dashed;
+  animation: aboutRing 48s linear infinite;
+}
+
+.about-visual-ring-inner {
+  width: 70%;
+  height: 70%;
+  border-color: rgba(11, 169, 149, 0.28);
+  box-shadow: 0 0 55px rgba(11, 169, 149, 0.055);
+}
+
+/* spokes */
+
+.about-visual-connection {
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  animation: aboutSpokeIn 0.9s ease 1.1s forwards;
+}
+
+.connection-one {
+  left: 50%;
+  top: 15.7%;
+  width: 1px;
+  height: 12.3%;
+  background: linear-gradient(180deg, transparent, var(--about-accent), transparent);
+}
+
+.connection-two {
+  left: 68%;
+  top: 46%;
+  width: 12.3%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--about-accent), transparent);
+}
+
+.connection-three {
+  left: 50%;
+  top: 64%;
+  width: 1px;
+  height: 12.3%;
+  background: linear-gradient(180deg, transparent, var(--about-accent), transparent);
+}
+
+/* a voice travelling from a node into the core */
+
+.about-packet {
+  position: absolute;
+  z-index: 4;
+  left: var(--x0);
+  top: var(--y0);
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--about-accent);
+  box-shadow: 0 0 14px 2px var(--about-accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: aboutPacket 7.5s linear infinite;
+}
+
+.packet-one {
+  --x0: 50%;
+  --y0: 15.7%;
+  --x1: 50%;
+  --y1: 28%;
+  animation-delay: 1.6s;
+}
+
+.packet-two {
+  --x0: 80.3%;
+  --y0: 46%;
+  --x1: 68%;
+  --y1: 46%;
+  animation-delay: 4.1s;
+}
+
+.packet-three {
+  --x0: 50%;
+  --y0: 76.3%;
+  --x1: 50%;
+  --y1: 64%;
+  animation-delay: 6.6s;
+}
+
+/* core */
+
+.about-visual-core {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(205px, 36%);
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(11, 169, 149, 0.38);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #eaf7f5);
+  box-shadow: 0 0 55px rgba(11, 169, 149, 0.12);
+  animation: aboutCoreRecv 2.5s ease-out 2.65s infinite;
+}
+
+/* the collective pulse: leaves the core every time a voice arrives */
+.about-pulse {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1.5px solid var(--about-accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: aboutPulse 2.5s ease-out 2.65s infinite;
+}
+
+.about-pulse-late {
+  animation-delay: 2.95s;
+}
+
+.about-visual-core-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(11, 169, 149, 0.25);
+  border-radius: 21px;
+  background: rgba(11, 169, 149, 0.09);
+  color: var(--about-accent-strong);
+  animation: aboutBeat 2.5s ease-out 2.65s infinite;
+}
+
+.about-visual-core strong {
+  color: var(--about-heading);
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: -0.6px;
+}
+
+.about-core-tag {
+  margin-top: 5px;
+  color: var(--about-accent-strong);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 1.6px;
+}
+
+/* nodes: outer element is only for placement, nothing animates its transform */
+
+.about-visual-node {
+  position: absolute;
+  z-index: 3;
+}
+
+.about-visual-node-top {
+  top: 11%;
+  left: 50%;
+  translate: -50% calc(-100% + var(--about-node) / 2);
+}
+
+.about-visual-node-right {
+  top: 46%;
+  left: 85%;
+  translate: -50% calc(var(--about-node) / -2);
+}
+
+.about-visual-node-bottom {
+  top: 81%;
+  left: 50%;
+  translate: -50% calc(var(--about-node) / -2);
+}
+
+.about-node-float {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: aboutFloat 5s ease-in-out calc(var(--k, 0) * -1.3s) infinite;
+}
+
+.about-visual-node-top .about-node-float {
+  flex-direction: column-reverse;
+  --fy: 7px;
+}
+
+.about-visual-node-right .about-node-float {
+  --fx: 7px;
+  --fy: 0px;
+}
+
+.about-visual-node-bottom .about-node-float {
+  --fy: -7px;
+}
+
+.about-node-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--about-node);
+  height: var(--about-node);
+  border: 1px solid rgba(11, 169, 149, 0.32);
+  border-radius: 17px;
+  background: var(--about-surface);
+  color: var(--about-accent-strong);
+  box-shadow: 0 8px 25px rgba(25, 65, 72, 0.08);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+  animation: aboutSend 7.5s ease-out infinite;
+  animation-delay: calc(1.6s + var(--k, 0) * 2.5s);
+}
+
+.about-visual-node:hover .about-node-icon {
+  transform: translateY(-3px) scale(1.06);
+  border-color: var(--about-accent);
+}
+
+/* a small ring leaves the node at the moment it sends its voice */
+.about-node-ping {
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid var(--about-accent);
+  border-radius: 17px;
+  opacity: 0;
+  pointer-events: none;
+  animation: aboutNodePing 7.5s ease-out infinite;
+  animation-delay: calc(1.6s + var(--k, 0) * 2.5s);
+}
+
+.about-node-label {
+  color: var(--about-muted);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+
+/* caption */
+
+.about-visual-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border: 1px solid var(--about-border);
+  border-radius: 50px;
+  background: var(--about-surface);
+  color: var(--about-muted);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  box-shadow: 0 8px 25px rgba(25, 65, 72, 0.06);
+}
+
+/* click / tap: your voice joins the city */
+
+.about-click-ring {
+  position: absolute;
+  z-index: 5;
+  width: 12px;
+  height: 12px;
+  translate: -50% -50%;
+  border: 1.5px solid var(--about-accent);
+  border-radius: 50%;
+  background: var(--about-accent-soft);
+  pointer-events: none;
+  animation: aboutClick 1.3s ease-out forwards;
+}
+
+/* =====================================================
+   SCROLL CUE
+===================================================== */
+
+.about-hero-scroll {
+  position: absolute;
+  bottom: 27px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--about-muted);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+  cursor: pointer;
+}
+
+.about-scroll-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--about-border);
+  border-radius: 50%;
+  color: var(--about-accent-strong);
+}
+
+/* Dark-mode visual surfaces */
+html[data-theme="dark"] .about-visual-core,
+body[data-theme="dark"] .about-visual-core,
+[data-theme="dark"] .about-visual-core,
+html.dark .about-visual-core,
+body.dark .about-visual-core,
+.dark .about-visual-core,
+.dark-mode .about-visual-core,
+.dark-theme .about-visual-core,
+body.dark-mode .about-visual-core,
+body.dark-theme .about-visual-core {
+  background: radial-gradient(circle at 50% 35%, #17323c, #0b1924);
+}
+
+html[data-theme="dark"] .about-node-icon,
+body[data-theme="dark"] .about-node-icon,
+[data-theme="dark"] .about-node-icon,
+html.dark .about-node-icon,
+body.dark .about-node-icon,
+.dark .about-node-icon,
+.dark-mode .about-node-icon,
+.dark-theme .about-node-icon,
+body.dark-mode .about-node-icon,
+body.dark-theme .about-node-icon,
+html[data-theme="dark"] .about-visual-caption,
+body[data-theme="dark"] .about-visual-caption,
+[data-theme="dark"] .about-visual-caption,
+html.dark .about-visual-caption,
+body.dark .about-visual-caption,
+.dark .about-visual-caption,
+.dark-mode .about-visual-caption,
+.dark-theme .about-visual-caption,
+body.dark-mode .about-visual-caption,
+body.dark-theme .about-visual-caption {
+  background: #10212d;
+}
+
+html[data-theme="dark"] .about-hero-primary,
+body[data-theme="dark"] .about-hero-primary,
+[data-theme="dark"] .about-hero-primary,
+html.dark .about-hero-primary,
+body.dark .about-hero-primary,
+.dark .about-hero-primary,
+.dark-mode .about-hero-primary,
+.dark-theme .about-hero-primary,
+body.dark-mode .about-hero-primary,
+body.dark-theme .about-hero-primary {
+  color: #07151a;
+}
+
+/* =====================================================
+   MOTION
+===================================================== */
+
+@keyframes aboutRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aboutSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aboutDrift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(40px, 30px); }
+}
+
+@keyframes aboutDotRing {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+/* outline -> filled -> released, left to right */
+@keyframes aboutHeard {
+  0% { clip-path: inset(0 100% 0 0); }
+  28% { clip-path: inset(0 0 0 0); }
+  62% { clip-path: inset(0 0 0 0); }
+  90%,
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+@keyframes aboutFloat {
+  0%,
+  100% { transform: translate(0, 0); }
+  50% { transform: translate(var(--fx, 0px), var(--fy, -7px)); }
+}
+
+@keyframes aboutSpokeIn {
+  to { opacity: 0.55; }
+}
+
+/* travels for about one second, then waits for its next turn */
+@keyframes aboutPacket {
+  0% { left: var(--x0); top: var(--y0); opacity: 0; }
+  2% { opacity: 1; }
+  13% { opacity: 1; }
+  14% { left: var(--x1); top: var(--y1); opacity: 0; }
+  100% { left: var(--x1); top: var(--y1); opacity: 0; }
+}
+
+/* the node lights up as it sends */
+@keyframes aboutSend {
+  0%,
+  16%,
+  100% {
+    background: var(--about-surface);
+    color: var(--about-accent-strong);
+  }
+
+  3%,
+  9% {
+    background: var(--about-accent);
+    color: var(--about-on-accent);
+  }
+}
+
+@keyframes aboutNodePing {
+  0% { transform: scale(1); opacity: 0.7; }
+  14%,
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* the core takes the hit, then the pulse leaves */
+@keyframes aboutCoreRecv {
+  0% {
+    border-color: var(--about-accent);
+    box-shadow: 0 0 85px var(--about-glow);
+  }
+
+  45%,
+  100% {
+    border-color: rgba(11, 169, 149, 0.38);
+    box-shadow: 0 0 55px rgba(11, 169, 149, 0.12);
+  }
+}
+
+@keyframes aboutPulse {
+  0% { transform: scale(1); opacity: 0.65; }
+  75%,
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+@keyframes aboutBeat {
+  0% { transform: scale(1.1); }
+  35%,
+  100% { transform: scale(1); }
+}
+
+@keyframes aboutClick {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(15); opacity: 0; }
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1000px) {
+  .about-hero {
+    min-height: auto;
+    padding: 100px 5% 95px;
+  }
+
+  .about-hero-container {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
+    gap: 35px;
+  }
+
+  .about-hero-content h1 {
+    font-size: clamp(36px, 5.5vw, 60px);
+  }
+
+  .about-visual-core-icon {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 720px) {
+  .about-hero {
+    padding: 85px 22px 85px;
+  }
+
+  .about-hero-container {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .about-hero-content {
+    max-width: 650px;
+    text-align: center;
+    margin: 0 auto;
+  }
+
+  .about-hero-eyebrow {
+    margin-bottom: 25px;
+    font-size: 9px;
+  }
+
+  .about-hero-content h1 {
+    font-size: clamp(34px, 9.4vw, 62px);
+  }
+
+  .about-hero-description {
+    margin: 22px auto 0;
+    font-size: 13px;
+    line-height: 1.85;
+  }
+
+  .about-hero-actions {
+    justify-content: center;
+    gap: 17px;
+    margin-top: 27px;
+  }
+
+  .about-hero-visual {
+    width: min(100%, 440px);
+    margin-top: 5px;
+  }
+
+  .about-hero-scroll {
+    bottom: 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .about-hero {
+    --about-node: 45px;
+    padding: 75px 18px 75px;
+  }
+
+  .about-hero-content h1 {
+    font-size: clamp(32px, 9.6vw, 44px);
+  }
+
+  .about-hero-actions {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .about-hero-primary {
+    width: 100%;
+    max-width: 290px;
+  }
+
+  .about-visual-core-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+  }
+
+  .about-visual-core-icon svg {
+    width: 31px;
+  }
+
+  .about-visual-core strong {
+    font-size: 18px;
+  }
+
+  .about-node-label {
+    font-size: 7px;
+  }
+
+  .about-visual-caption {
+    font-size: 7px;
+    letter-spacing: 0.6px;
+  }
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-hero *,
+  .about-hero *::before,
+  .about-hero *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .about-packet,
+  .about-pulse,
+  .about-node-ping,
+  .about-click-ring {
+    display: none;
+  }
+
+  .about-visual-connection {
+    opacity: 0.55;
+  }
+}

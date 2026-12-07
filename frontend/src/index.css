@@ -1,0 +1,132 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --accent: #55F5E9;
+  --accent-soft: rgba(85, 245, 233, 0.09);
+  --accent-border: rgba(85, 245, 233, 0.24);
+  --accent-glow: rgba(85, 245, 233, 0.23);
+
+  --bg-primary: #080D16;
+  --bg-secondary: #0B1420;
+  --bg-card: rgba(15, 26, 40, 0.94);
+  --bg-map: #0B1723;
+
+  --text-primary: #F2FAFC;
+  --text-secondary: #A4B2BF;
+  --text-muted: #70808E;
+
+  --border-color: rgba(148, 178, 194, 0.15);
+  --grid-color: rgba(85, 245, 233, 0.055);
+
+  --hero-glow: #073B49;
+  --map-glow: rgba(85, 245, 233, 0.13);
+  --map-shadow: rgba(85, 245, 233, 0.08);
+
+  --shadow-lg: 0 20px 65px rgba(0, 0, 0, 0.38);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --accent: #00BDB2;
+  --accent-soft: rgba(0, 189, 178, 0.09);
+  --accent-border: rgba(0, 189, 178, 0.25);
+  --accent-glow: rgba(0, 189, 178, 0.2);
+
+  --bg-primary: #F4F8F9;
+  --bg-secondary: #EAF1F3;
+  --bg-card: rgba(255, 255, 255, 0.94);
+  --bg-map: #E5F0F1;
+
+  --text-primary: #101E29;
+  --text-secondary: #536575;
+  --text-muted: #7D8D99;
+
+  --border-color: rgba(20, 55, 65, 0.13);
+  --grid-color: rgba(0, 140, 135, 0.075);
+
+  --hero-glow: #75DAD1;
+  --map-glow: rgba(0, 189, 178, 0.15);
+  --map-shadow: rgba(0, 120, 115, 0.08);
+
+  --shadow-lg: 0 20px 65px rgba(20, 55, 65, 0.12);
+
+  color-scheme: light;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+body,
+button,
+input,
+textarea {
+  font-family: 'DM Sans', sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent);
+  color: #071316;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 10px;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
