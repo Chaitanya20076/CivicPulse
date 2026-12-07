@@ -11,6 +11,9 @@ import Privacy from "./pages/Privacy/Privacy";
 import Contact from "./pages/Contact/Contact";
 import Login from "./pages/Login";
 
+// Technology Page
+import Tech from "./pages/Tech/Tech";
+
 // Post-login components
 import PostLoginNavbar from "./pages/Postlogin/Sections/Navbar/Navbar";
 import Dashboard from "./pages/Postlogin/Sections/Dashboard/Dashboard";
@@ -68,15 +71,8 @@ const App = () => {
 
         <Route path="/about" element={<About />} />
 
-        <Route
-          path="/technology"
-          element={
-            <PlaceholderPage
-              title="Technology that drives change."
-              description="Explore the intelligence, automation and innovation powering CivicPulse."
-            />
-          }
-        />
+        {/* Technology Page */}
+        <Route path="/technology" element={<Tech />} />
 
         <Route path="/terms" element={<Terms />} />
 
