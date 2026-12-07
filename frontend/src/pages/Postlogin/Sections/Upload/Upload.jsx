@@ -76,7 +76,8 @@ const parseGpsCoordinates = (rawText) => {
 const Upload = () => {
   const navigate = useNavigate();
   const { theme } = useTheme();
-  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
 
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState("");
@@ -88,6 +89,7 @@ const Upload = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [complaintId, setComplaintId] = useState("");
+  const [showImageSourcePicker, setShowImageSourcePicker] = useState(false);
 
   const isDark = theme === "dark";
 
@@ -127,9 +129,18 @@ const Upload = () => {
     setLocation(null);
     setLocationStatus("idle");
 
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
+    if (galleryInputRef.current) galleryInputRef.current.value = "";
+  };
+
+  const openCameraPicker = () => {
+    setShowImageSourcePicker(false);
+    cameraInputRef.current?.click();
+  };
+
+  const openGalleryPicker = () => {
+    setShowImageSourcePicker(false);
+    galleryInputRef.current?.click();
   };
 
   const extractLocationFromImage = async (file) => {
@@ -396,6 +407,33 @@ const Upload = () => {
           </p>
         </header>
 
+        {showImageSourcePicker && (
+          <div className="upload-source-overlay" role="presentation" onClick={(event) => {
+            if (event.target === event.currentTarget) setShowImageSourcePicker(false);
+          }}>
+            <section className="upload-source-dialog" role="dialog" aria-modal="true" aria-labelledby="upload-source-title">
+              <div className="upload-source-heading">
+                <span className="upload-source-icon"><ImagePlus size={21} /></span>
+                <div>
+                  <h2 id="upload-source-title">Add a photo</h2>
+                  <p>Choose how you'd like to upload your civic issue photo.</p>
+                </div>
+              </div>
+              <div className="upload-source-options">
+                <button type="button" className="upload-source-option" onClick={openCameraPicker}>
+                  <span className="upload-source-option-icon"><Camera size={21} /></span>
+                  <span><strong>Take a photo</strong><small>Open your device camera</small></span>
+                </button>
+                <button type="button" className="upload-source-option" onClick={openGalleryPicker}>
+                  <span className="upload-source-option-icon"><ImagePlus size={21} /></span>
+                  <span><strong>Choose from gallery</strong><small>Select an existing image</small></span>
+                </button>
+              </div>
+              <button type="button" className="upload-source-cancel" onClick={() => setShowImageSourcePicker(false)}>Cancel</button>
+            </section>
+          </div>
+        )}
+
         <form className="upload-form" onSubmit={handleSubmit}>
           <section className="upload-section">
             <div className="upload-section-heading">
@@ -433,7 +471,7 @@ const Upload = () => {
               <button
                 type="button"
                 className="upload-dropzone"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => setShowImageSourcePicker(true)}
               >
                 <div className="upload-drop-icon">
                   <ImagePlus size={27} />
@@ -452,10 +490,18 @@ const Upload = () => {
             )}
 
             <input
-              ref={fileInputRef}
+              ref={cameraInputRef}
               type="file"
               accept="image/*"
               capture="environment"
+              onChange={handleImageChange}
+              hidden
+            />
+
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="image/*"
               onChange={handleImageChange}
               hidden
             />
