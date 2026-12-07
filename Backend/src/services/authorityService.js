@@ -4,11 +4,20 @@ const { extractDepartmentContacts } = require("./sarvamService");
 
 function unique(values) {
   return [...new Set(
-    values
+    (values || [])
       .filter(Boolean)
-      .map((value) => String(value).trim())
+      .map((v) => String(v).trim())
       .filter(Boolean)
   )];
+}
+
+function normalizeUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.hostname.toLowerCase()}${parsed.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return String(url || "").trim().toLowerCase();
+  }
 }
 
 function isOfficialGovernmentUrl(url) {
@@ -36,10 +45,6 @@ function extractEmails(text) {
   return unique(matches.map((email) => email.toLowerCase()));
 }
 
-/*
- * Identify the complaint category using the citizen's actual issue.
- * This is used to construct searches and reject unrelated departments.
- */
 function classifyIssue(issue) {
   const text = String(issue || "").toLowerCase();
 
@@ -47,201 +52,154 @@ function classifyIssue(issue) {
     {
       name: "lift_escalator",
       label: "Lift, elevator and escalator infrastructure",
-      terms: [
-        "lift", "elevator", "escalator", "elevators",
-        "lift not working", "disabled access", "vertical transport",
-      ],
-      departmentHints: [
-        "public works", "engineering", "municipal engineering",
-        "building", "infrastructure", "urban development",
-        "maintenance", "facility",
-      ],
-      exclude: [
-        "solid waste", "garbage", "waste management",
-        "sewage", "water supply",
+      terms: ["lift", "elevator", "escalator", "vertical transport"],
+      hints: [
+        "lift", "elevator", "escalator", "building maintenance",
+        "building engineering", "electrical inspector",
+        "public works", "engineering", "infrastructure",
+        "municipal", "bbmp", "building authority",
       ],
     },
     {
       name: "roads",
       label: "Roads, potholes and footpaths",
-      terms: [
-        "road", "pothole", "footpath", "pavement",
-        "sidewalk", "street damage", "road damage",
-      ],
-      departmentHints: [
+      terms: ["road", "pothole", "footpath", "pavement", "sidewalk"],
+      hints: [
         "road", "public works", "engineering",
-        "infrastructure", "municipal corporation",
+        "infrastructure", "municipal", "bbmp",
       ],
-      exclude: ["solid waste", "garbage", "waste management"],
     },
     {
       name: "streetlights",
       label: "Street lighting and electrical infrastructure",
-      terms: [
-        "streetlight", "street light", "street lamp",
-        "dark street", "lighting", "lamp not working",
-      ],
-      departmentHints: [
+      terms: ["streetlight", "street light", "street lamp", "lighting"],
+      hints: [
         "electrical", "street lighting", "electricity",
-        "engineering", "municipal corporation",
+        "engineering", "municipal", "bbmp",
       ],
-      exclude: ["solid waste", "garbage", "waste management"],
     },
     {
       name: "water",
       label: "Water supply and pipelines",
-      terms: [
-        "water supply", "water leakage", "water leak",
-        "pipeline", "no water", "drinking water",
-        "contaminated water", "water connection",
-      ],
-      departmentHints: [
+      terms: ["water supply", "water leakage", "water leak", "pipeline", "no water"],
+      hints: [
         "water supply", "water board", "water works",
-        "pipeline", "engineering",
+        "pipeline", "engineering", "municipal",
       ],
-      exclude: ["solid waste", "garbage", "waste management"],
     },
     {
       name: "drainage",
       label: "Drainage, sewage and stormwater",
-      terms: [
-        "drain", "drainage", "sewage", "sewer",
-        "manhole", "stormwater", "flooding",
-        "blocked drain", "overflow",
-      ],
-      departmentHints: [
+      terms: ["drain", "drainage", "sewage", "sewer", "manhole", "stormwater"],
+      hints: [
         "drainage", "sewerage", "storm water",
-        "engineering", "municipal corporation",
+        "engineering", "municipal", "bbmp",
       ],
-      exclude: ["solid waste", "garbage", "waste management"],
     },
     {
       name: "waste",
       label: "Garbage collection and solid waste management",
-      terms: [
-        "garbage", "waste", "rubbish", "litter",
-        "dumping", "waste collection", "dustbin",
-        "solid waste", "sanitation",
-      ],
-      departmentHints: [
+      terms: ["garbage", "waste", "rubbish", "litter", "dumping", "dustbin"],
+      hints: [
         "solid waste", "waste management",
         "sanitation", "garbage collection",
       ],
-      exclude: [],
     },
     {
       name: "parks",
       label: "Parks, public spaces and trees",
-      terms: [
-        "park", "tree", "garden", "public space",
-        "playground", "fallen tree", "tree trimming",
-      ],
-      departmentHints: [
+      terms: ["park", "tree", "garden", "playground", "fallen tree"],
+      hints: [
         "horticulture", "parks", "forest",
-        "garden", "municipal corporation",
+        "garden", "municipal", "bbmp",
       ],
-      exclude: ["solid waste", "garbage", "waste management"],
     },
   ];
 
-  const matched = categories
+  const matches = categories
     .map((category) => ({
       ...category,
-      score: category.terms.reduce(
-        (total, term) => total + (text.includes(term) ? 1 : 0),
-        0
-      ),
+      score: category.terms.filter((term) =>
+        text.includes(term)
+      ).length,
     }))
     .filter((category) => category.score > 0)
     .sort((a, b) => b.score - a.score);
 
-  if (matched.length) return matched[0];
-
-  return {
+  return matches[0] || {
     name: "general_civic",
     label: "General civic infrastructure and municipal services",
     terms: [],
-    departmentHints: [
-      "municipal corporation",
-      "municipal administration",
-      "public works",
-      "urban development",
+    hints: [
+      "municipal", "municipal corporation",
+      "urban development", "public works",
+      "government", "engineering",
     ],
-    exclude: [],
   };
-}
-
-function getLocationTerms(resolvedLocation) {
-  return unique([
-    resolvedLocation.city,
-    resolvedLocation.district,
-    resolvedLocation.state,
-    resolvedLocation.country,
-  ]).map((term) => term.toLowerCase());
 }
 
 function buildSearchQueries({ issue, category, resolvedLocation }) {
   const city = resolvedLocation.city || "";
   const district = resolvedLocation.district || "";
   const state = resolvedLocation.state || "";
-  const country = resolvedLocation.country || "India";
+  const place = unique([city, district, state, "India"]).join(" ");
 
-  const place = unique([city, district, state, country]).join(", ");
+  const locationName = city || district || state;
 
-  const locationName = city || district;
-
-  const base = [
-    `"${locationName}" "${state}" official government ${category.label} department contact`,
-    `"${locationName}" municipal corporation ${category.label} responsible authority official`,
-    `"${locationName}" ${category.label} complaint grievance department official email`,
+  const queries = [
+    `"${locationName}" ${category.label} government department official`,
+    `"${locationName}" municipal corporation responsible authority contact`,
+    `"${locationName}" ${category.label} complaint department email`,
+    `"${locationName}" government engineering department contact`,
+    `"${locationName}" official municipal grievance contact`,
+    `"${locationName}" "${issue}" responsible authority`,
   ];
 
   if (category.name === "lift_escalator") {
-    base.push(
-      `"${locationName}" public infrastructure lift elevator escalator maintenance government department`,
-      `"${locationName}" municipal engineering department public building maintenance official`,
-      `"${locationName}" official government accessibility infrastructure lift maintenance contact`
+    queries.push(
+      `"${locationName}" lift elevator escalator public building maintenance authority`,
+      `"${state}" lift safety inspection electrical inspectorate government`,
+      `"${locationName}" municipal building engineering department contact`
     );
   }
 
   if (category.name === "roads") {
-    base.push(
-      `"${locationName}" official roads and infrastructure engineering department complaint`,
-      `"${locationName}" public works department road maintenance official contact`
+    queries.push(
+      `"${locationName}" road maintenance public works department official`
     );
   }
 
   if (category.name === "streetlights") {
-    base.push(
-      `"${locationName}" municipal electrical street lighting department official contact`
+    queries.push(
+      `"${locationName}" street lighting electrical maintenance official department`
     );
   }
 
   if (category.name === "water") {
-    base.push(
-      `"${locationName}" official water board water supply complaint department contact`
+    queries.push(
+      `"${locationName}" water board water supply official complaint contact`
     );
   }
 
   if (category.name === "drainage") {
-    base.push(
-      `"${locationName}" official storm water drainage sewerage department contact`
+    queries.push(
+      `"${locationName}" storm water drainage sewerage official department`
     );
   }
 
   if (category.name === "waste") {
-    base.push(
-      `"${locationName}" official solid waste management garbage collection department contact`
+    queries.push(
+      `"${locationName}" solid waste management official municipal department`
     );
   }
 
   if (category.name === "parks") {
-    base.push(
-      `"${locationName}" municipal parks horticulture department official contact`
+    queries.push(
+      `"${locationName}" parks horticulture department official contact`
     );
   }
 
-  return unique(base).slice(0, 6);
+  return unique(queries).slice(0, 7);
 }
 
 function sourceText(source) {
@@ -256,58 +214,37 @@ function sourceText(source) {
 function isLocationRelevant(source, locationTerms) {
   const text = sourceText(source);
 
-  // Do not accept results that clearly refer to another Indian city.
-  const otherCityIndicators = [
-    "chennai", "hyderabad", "mumbai", "pune",
-    "delhi", "kolkata", "kochi", "mysuru",
-    "mysore", "mangaluru", "mangalore",
-  ];
+  const expected = locationTerms
+    .filter(Boolean)
+    .map((v) => String(v).toLowerCase());
 
-  const expected = locationTerms.filter(Boolean);
-
-  const mentionsExpectedLocation = expected.some((term) =>
+  const mentionsExpected = expected.some((term) =>
     text.includes(term)
   );
 
-  const mentionsOtherCity = otherCityIndicators.some(
-    (city) =>
-      text.includes(city) &&
-      !expected.includes(city)
-  );
-
-  if (mentionsOtherCity && !mentionsExpectedLocation) {
-    return false;
-  }
-
-  // A source without location text may still be a statewide official source.
-  return (
-    mentionsExpectedLocation ||
-    isOfficialGovernmentUrl(source.url)
-  );
+  // Official state or local government pages can be relevant
+  // even when the page itself doesn't repeat the city name.
+  return mentionsExpected || isOfficialGovernmentUrl(source.url);
 }
 
-function isIssueRelevant(text, category) {
-  const normalized = String(text || "").toLowerCase();
+function isDepartmentRelevant(department, sourceContent, category) {
+  const text = [
+    department.departmentName,
+    department.responsibility,
+    sourceContent,
+  ].join(" ").toLowerCase();
 
-  if (
-    category.exclude.some((term) => normalized.includes(term))
-  ) {
-    return false;
-  }
+  // First check the actual complaint category.
+  const categoryMatch = category.hints.some((hint) =>
+    text.includes(hint)
+  );
 
-  if (category.name === "general_civic") {
-    return (
-      /municipal|civic|urban development|public works|government/.test(
-        normalized
-      )
-    );
-  }
+  if (categoryMatch) return true;
 
+  // A municipal body may be included as an escalation authority
+  // if its official source supports its local jurisdiction.
   return (
-    category.terms.some((term) => normalized.includes(term)) ||
-    category.departmentHints.some((term) =>
-      normalized.includes(term)
-    )
+    /municipal corporation|municipal council|urban local body|city corporation|bbmp|municipal commissioner/.test(text)
   );
 }
 
@@ -317,38 +254,59 @@ function normalizeDepartmentResults(
   resolvedLocation,
   category
 ) {
-  const departments = Array.isArray(payload?.departments)
-    ? payload.departments
-    : [];
-
   const allSources = searches.flatMap(
     (search) => search.results || []
   );
 
-  const sourceMap = new Map(
-    allSources.map((source) => [source.url, source])
-  );
+  const sourceMap = new Map();
 
-  const locationTerms = getLocationTerms(resolvedLocation);
+  for (const source of allSources) {
+    sourceMap.set(normalizeUrl(source.url), source);
+  }
 
-  const normalized = departments.map((department) => {
-    const sourceUrls = unique(
-      (Array.isArray(department.source_urls)
-        ? department.source_urls
-        : []
-      ).filter((url) => sourceMap.has(url))
-    );
+  const locationTerms = unique([
+    resolvedLocation.city,
+    resolvedLocation.district,
+    resolvedLocation.state,
+    resolvedLocation.country,
+  ]);
 
-    const validSources = sourceUrls
-      .map((url) => sourceMap.get(url))
+  const candidates = Array.isArray(payload?.departments)
+    ? payload.departments
+    : [];
+
+  const normalized = [];
+
+  for (const department of candidates) {
+    const departmentName = String(
+      department.department_name || ""
+    ).trim();
+
+    const responsibility = String(
+      department.responsibility || ""
+    ).trim();
+
+    if (!departmentName) continue;
+
+    // Resolve model-returned URLs against actual Tavily results.
+    const suppliedUrls = Array.isArray(department.source_urls)
+      ? department.source_urls
+      : [];
+
+    const validSources = unique(suppliedUrls)
+      .map((url) => sourceMap.get(normalizeUrl(url)))
+      .filter(Boolean)
       .filter((source) =>
         isLocationRelevant(source, locationTerms)
-      )
-      .filter((source) =>
-        isIssueRelevant(sourceText(source), category)
       );
 
-    const validUrls = unique(validSources.map((source) => source.url));
+    if (!validSources.length) {
+      console.log(
+        "Rejected department: no matching verified Tavily source",
+        departmentName
+      );
+      continue;
+    }
 
     const sourceContent = validSources
       .map((source) => [
@@ -358,39 +316,41 @@ function normalizeDepartmentResults(
       ].join(" "))
       .join(" ");
 
-    const departmentName = String(
-      department.department_name || ""
-    ).trim();
-
-    const responsibility = String(
-      department.responsibility || ""
-    ).trim();
-
-    const combinedText = `${departmentName} ${responsibility} ${sourceContent}`;
-
-    if (!departmentName || !isIssueRelevant(combinedText, category)) {
-      return null;
+    if (
+      !isDepartmentRelevant(
+        { departmentName, responsibility },
+        sourceContent,
+        category
+      )
+    ) {
+      console.log(
+        "Rejected department: category mismatch",
+        departmentName,
+        category.name
+      );
+      continue;
     }
 
-    if (!validUrls.length) {
-      return null;
-    }
-
-    const emails = unique([
-      ...(Array.isArray(department.emails) ? department.emails : []),
-      ...extractEmails(sourceContent),
-    ])
-      .map((email) => email.toLowerCase())
-      .filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
-
-    const officialSourceUrls = validUrls.filter(isOfficialGovernmentUrl);
-
-    const confidence = Math.max(
-      0,
-      Math.min(1, Number(department.confidence) || 0)
+    const sourceUrls = unique(
+      validSources.map((source) => source.url)
     );
 
-    return {
+    const officialSourceUrls = sourceUrls.filter(
+      isOfficialGovernmentUrl
+    );
+
+    // Only use emails actually found in supplied source content.
+    const sourceEmails = extractEmails(sourceContent);
+
+    const modelEmails = Array.isArray(department.emails)
+      ? department.emails
+      : [];
+
+    const emails = unique(modelEmails)
+      .map((email) => String(email).toLowerCase())
+      .filter((email) => sourceEmails.includes(email));
+
+    normalized.push({
       departmentName,
       responsibility,
       emails,
@@ -401,17 +361,20 @@ function normalizeDepartmentResults(
         resolvedLocation.state,
         resolvedLocation.country,
       ]).join(", "),
-      confidence,
-      sourceUrls: validUrls,
+      confidence: Math.max(
+        0,
+        Math.min(1, Number(department.confidence) || 0)
+      ),
+      sourceUrls,
       officialSourceUrls,
       contactVerification: officialSourceUrls.length
         ? "official-source-found"
         : "unverified-source",
       issueCategory: category.name,
-    };
-  }).filter(Boolean);
+    });
+  }
 
-  // Merge duplicate departments while retaining all verified sources/emails.
+  // Merge duplicate department entries.
   const merged = new Map();
 
   for (const department of normalized) {
@@ -424,45 +387,35 @@ function normalizeDepartmentResults(
 
     const existing = merged.get(key);
 
-    existing.emails = unique([...existing.emails, ...department.emails]);
+    existing.emails = unique([
+      ...existing.emails,
+      ...department.emails,
+    ]);
+
     existing.sourceUrls = unique([
       ...existing.sourceUrls,
       ...department.sourceUrls,
     ]);
+
     existing.officialSourceUrls = unique([
       ...existing.officialSourceUrls,
       ...department.officialSourceUrls,
     ]);
+
     existing.confidence = Math.max(
       existing.confidence,
       department.confidence
     );
-
-    if (
-      existing.contactVerification !== "official-source-found" &&
-      department.contactVerification === "official-source-found"
-    ) {
-      existing.contactVerification = "official-source-found";
-    }
   }
 
   return [...merged.values()]
-    .sort((a, b) => {
-      const officialDifference =
-        Number(b.officialSourceUrls.length > 0) -
-        Number(a.officialSourceUrls.length > 0);
-
-      if (officialDifference) return officialDifference;
-
-      return b.confidence - a.confidence;
-    })
+    .sort((a, b) =>
+      b.officialSourceUrls.length - a.officialSourceUrls.length ||
+      b.confidence - a.confidence
+    )
     .slice(0, 5);
 }
 
-/*
- * No hardcoded BSWML or garbage fallback.
- * If AI extraction fails, return an empty list and preserve the reason.
- */
 async function findResponsibleDepartments({
   issue,
   location,
@@ -470,18 +423,11 @@ async function findResponsibleDepartments({
 }) {
   if (!resolvedLocation?.city && !resolvedLocation?.district) {
     throw new Error(
-      "Department research requires a reverse-geocoded city or district."
+      "Department research requires a resolved city or district."
     );
   }
 
   const category = classifyIssue(issue);
-
-  const place = unique([
-    resolvedLocation.city,
-    resolvedLocation.district,
-    resolvedLocation.state,
-    resolvedLocation.country,
-  ]).join(", ");
 
   const queries = buildSearchQueries({
     issue,
@@ -489,12 +435,13 @@ async function findResponsibleDepartments({
     resolvedLocation,
   });
 
-  console.log("Department research:", {
-    issue,
-    category: category.name,
-    location: place,
-    queries,
-  });
+  console.log("====================================");
+  console.log("CIVICPULSE DEPARTMENT RESEARCH");
+  console.log("Issue:", issue);
+  console.log("Category:", category.name);
+  console.log("Location:", resolvedLocation);
+  console.log("Queries:", queries);
+  console.log("====================================");
 
   const searches = await Promise.all(
     queries.map(async (query) => {
@@ -502,7 +449,8 @@ async function findResponsibleDepartments({
         return await tavilySearch(query);
       } catch (error) {
         console.error(
-          `Department search failed for "${query}":`,
+          "Tavily individual query failed:",
+          query,
           error.message
         );
 
@@ -519,33 +467,69 @@ async function findResponsibleDepartments({
     (search) => search.results || []
   );
 
-  let extracted = {
-    departments: [],
-    notes: "",
-  };
+  console.log(
+    "Tavily total results:",
+    searchResults.length
+  );
 
-  let extractionError = null;
+  // Log titles and URLs to make debugging easier.
+  console.log(
+    "Tavily source list:",
+    searchResults.map((source) => ({
+      title: source.title,
+      url: source.url,
+      score: source.score,
+    }))
+  );
 
-  if (searchResults.length) {
-    try {
-      extracted = await extractDepartmentContacts({
-        issue,
-        location,
-        resolvedLocation,
-        searchResults,
-        category,
-      });
-    } catch (error) {
-      extractionError = error.message;
-
-      console.error(
-        "Sarvam department extraction failed:",
-        error.message
-      );
-    }
-  } else {
-    extractionError = "Tavily did not return any search results.";
+  if (!searchResults.length) {
+    return {
+      departments: [],
+      notes: "Tavily returned zero results for all department searches.",
+      sources: [],
+      tavilyAnswers: [],
+    };
   }
+
+  let extracted;
+
+  try {
+    extracted = await extractDepartmentContacts({
+      issue,
+      location,
+      resolvedLocation,
+      searchResults,
+      category,
+    });
+  } catch (error) {
+    console.error(
+      "Sarvam department extraction failed:",
+      error.message
+    );
+
+    return {
+      departments: [],
+      notes: `Tavily returned ${searchResults.length} sources, but Sarvam extraction failed: ${error.message}`,
+      sources: searchResults.map((source) => ({
+        title: source.title,
+        url: source.url,
+        score: source.score,
+      })),
+      tavilyAnswers: searches
+        .map((search) => search.answer)
+        .filter(Boolean),
+    };
+  }
+
+  console.log(
+    "Sarvam extracted departments:",
+    extracted?.departments?.length || 0
+  );
+
+  console.log(
+    "Sarvam extraction notes:",
+    extracted?.notes || ""
+  );
 
   const departments = normalizeDepartmentResults(
     extracted,
@@ -554,29 +538,29 @@ async function findResponsibleDepartments({
     category
   );
 
-  const notes = extractionError
-    ? `Department extraction could not be completed: ${extractionError}. No unverified fallback department was added.`
-    : String(extracted?.notes || "");
+  console.log(
+    "Departments after verification:",
+    departments.length
+  );
 
   return {
     departments,
-    notes,
+    notes: departments.length
+      ? extracted?.notes || "Relevant departments identified and source-checked."
+      : "Tavily returned sources, but no department passed source and relevance verification. Check the Render logs for the source list and Sarvam extraction.",
     category: {
       name: category.name,
       label: category.label,
     },
     resolvedLocation,
-    sources: searchResults.map(
-      ({ title, url, score }) => ({
-        title,
-        url,
-        score,
-      })
-    ),
+    sources: searchResults.map((source) => ({
+      title: source.title,
+      url: source.url,
+      score: source.score,
+    })),
     tavilyAnswers: searches
       .map((search) => search.answer)
       .filter(Boolean),
-    researchLocation: place,
   };
 }
 
