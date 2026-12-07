@@ -26,36 +26,46 @@ import "./Upload.css";
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
+
 const normalizeOcrText = (text = "") =>
   text
     .replace(/[|]/g, " ")
     .replace(/[º]/g, "°")
-    .replace(/[;,]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
 const parseGpsCoordinates = (rawText) => {
   const text = normalizeOcrText(rawText);
 
-  // Supports common GPS Map Camera overlays:
-  // Lat 12.9716° Long 77.5946°
-  // Latitude: 12.9716 Longitude: 77.5946
-  // LATITUDE 12.9716 N LONGITUDE 77.5946 E
+  // Allows OCR output such as:
+  // Lat 12.914019 Long 77.486695
+  // Lat 12.914019 Long 77 .486695
+  // Latitude: 12 . 914019 Longitude: 77 . 486695
+
+  const coordinatePattern = String.raw`(-?\d{1,3}\s*\.\s*\d+)`;
+
   const latMatch = text.match(
-    /\b(?:lat|latitude)\b\s*[:=]?\s*(-?\d{1,2}(?:\.\d+)?)/i
+    new RegExp(
+      String.raw`\b(?:lat|latitude)\b\s*[:=]?\s*${coordinatePattern}`,
+      "i"
+    )
   );
+
   const lonMatch = text.match(
-    /\b(?:long|longitude|lng)\b\s*[:=]?\s*(-?\d{1,3}(?:\.\d+)?)/i
+    new RegExp(
+      String.raw`\b(?:long|longitude|lng)\b\s*[:=]?\s*${coordinatePattern}`,
+      "i"
+    )
   );
 
   if (!latMatch || !lonMatch) {
     throw new Error(
-      "We couldn't read GPS coordinates from this photo. Please upload a clear GPS Map Camera image showing both Latitude and Longitude."
+      "Could not read complete GPS coordinates. Please upload a clearer GPS Map Camera image."
     );
   }
 
-  const latitude = Number(latMatch[1]);
-  const longitude = Number(lonMatch[1]);
+  const latitude = Number(latMatch[1].replace(/\s/g, ""));
+  const longitude = Number(lonMatch[1].replace(/\s/g, ""));
 
   if (
     !Number.isFinite(latitude) ||
@@ -65,13 +75,22 @@ const parseGpsCoordinates = (rawText) => {
     longitude < -180 ||
     longitude > 180
   ) {
+    throw new Error("The GPS coordinates detected in the photo are invalid.");
+  }
+
+  // Reject truncated coordinates instead of silently accepting them.
+  if (
+    latMatch[1].replace(/\s/g, "").split(".")[1].length < 4 ||
+    lonMatch[1].replace(/\s/g, "").split(".")[1].length < 4
+  ) {
     throw new Error(
-      "The GPS coordinates detected in the photo are invalid. Please check the image and try again."
+      "GPS coordinates appear incomplete. Please upload a clearer photograph."
     );
   }
 
   return { latitude, longitude };
 };
+
 
 const Upload = () => {
   const navigate = useNavigate();
